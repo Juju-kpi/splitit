@@ -1,26 +1,35 @@
-Sois seis en el restaurante, llega la cuenta y nadie quiere sacar la calculadora. Splitit se encarga.
+Divide la cuenta y los gastos de grupo sin calculadora. Haz una foto del ticket, cada uno marca lo que ha tomado y Scan2Split calcula quién debe cuánto a quién.
 
-ESCANEA EN LUGAR DE ESCRIBIR
-Haz una foto del ticket. Splitit extrae los artículos línea por línea. Cada uno marca lo que ha tomado — y paga exactamente eso, no una parte media. El escaneo es gratuito e ilimitado.
+Restaurantes, viajes con amigos, piso compartido, escapadas, regalos en común: crea un grupo, añade los gastos y las cuentas se hacen solas.
 
-VARIOS PAGADORES
-Un gasto puede adelantarlo dos o tres personas a la vez. Indica quién ha puesto cuánto y Splitit hace el resto.
+ESCANEA EL TICKET
+• Scan2Split lee los artículos línea por línea
+• Cada uno marca los suyos y paga exactamente su parte, no una media
+• El escaneo es gratuito e ilimitado
 
-EL MÍNIMO DE TRANSFERENCIAS
-Splitit no te dice «debes 12 € a Marc, 8 € a Léa y 4 € a Tom». Lo compensa todo y te da el menor número de transferencias posible para saldar el grupo.
+SALDAD CUENTAS CON MENOS TRANSFERENCIAS
+En lugar de deber 12 € a Marcos, 8 € a Lea y 4 € a Tomás, el grupo obtiene el menor número de transferencias posible para quedar en paz.
 
-REEMBOLSOS QUE NADIE DISCUTE
-Cuando alguien te devuelve el dinero, los dos lo confirmáis. Mientras el otro no valide, el saldo no se mueve. Se acabaron los «ya te lo devolví» al final de las vacaciones. Cada reembolso conserva su fecha, su importe y su forma de pago, y se puede anular.
+VARIOS PAGADORES EN UN MISMO GASTO
+¿Dos o tres personas han adelantado el dinero? Indica cuánto ha puesto cada una y Scan2Split hace el resto.
 
-PUEDES COMPROBAR NUESTRAS CUENTAS
-Un panel despliega todo el cálculo: lo que ha adelantado cada uno, su parte, lo que ha devuelto, su posición. La suma da cero, y puedes verlo.
+REEMBOLSOS SIN DISCUSIONES
+• Las dos personas confirman, y solo entonces cambia el saldo
+• Se aceptan reembolsos parciales
+• La fecha, el importe y la forma de pago quedan guardados
+• ¿Un error? El reembolso se puede anular
 
-NO TODOS NECESITAN CUENTA
-Añade a un amigo que no se haya registrado. Aparece en los repartos y los reembolsos como cualquier otro.
+CUENTAS QUE PUEDES COMPROBAR
+Despliega el detalle: lo que ha adelantado cada uno, su parte, lo que ha devuelto y su saldo. El total da cero, y puedes verlo.
 
-TAMBIÉN EN LA WEB
-La misma cuenta, los mismos grupos, desde cualquier navegador.
+NO TODOS NECESITAN UNA CUENTA
+Añade a un amigo que no esté registrado. Cuenta en el reparto de gastos como cualquier otro.
 
-5 idiomas (español, francés, inglés, alemán, italiano) y 4 monedas (CHF, EUR, USD, GBP).
+EN ANDROID Y EN LA WEB
+Usa la misma cuenta y los mismos grupos desde cualquier navegador.
 
-Gratis, sin publicidad.
+• Monedas: euro (EUR), dólar (USD), libra esterlina (GBP), franco suizo (CHF)
+• Idiomas: español, francés, inglés, alemán, italiano
+• Gratis y sin publicidad
+
+Instala Scan2Split antes de la próxima cuenta y crea tu primer grupo.

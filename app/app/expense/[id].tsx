@@ -15,9 +15,9 @@ import { expensesApi, groupsApi } from '../../src/services/api';
 import { Card, SectionLabel, Divider, Avatar, Button, Chip, AmountInput } from '../../src/components/ui';
 import { colors, spacing, radius, fonts } from '../../src/theme';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { dateLocaleFor } from '../../src/i18n/dateLocale';
 import { useAuthStore } from '../../src/store/authStore';
-import { useFormatMoney } from '../../src/store/langStore';
+import { useFormatMoney, useT, useLangStore } from '../../src/store/langStore';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function ExpenseDetailScreen() {
@@ -27,6 +27,8 @@ export default function ExpenseDetailScreen() {
   const user = useAuthStore(s => s.user);
   const insets = useSafeAreaInsets();
   const fmt = useFormatMoney();
+  const t = useT();
+  const dateLocale = dateLocaleFor(useLangStore(s => s.locale));
 
   const [showPhoto, setShowPhoto] = useState(false);
 
@@ -70,7 +72,7 @@ export default function ExpenseDetailScreen() {
       qc.invalidateQueries({ queryKey: ['expense', id] });
       setEditingNote(false);
     },
-    onError: () => Alert.alert('Erreur', 'Impossible de sauvegarder la note.'),
+    onError: () => Alert.alert(t('common.error'), t('expense_flow.note_error')),
   });
 
   // Duplication de la dépense
@@ -79,21 +81,21 @@ export default function ExpenseDetailScreen() {
     onSuccess: (newExpense: any) => {
       qc.invalidateQueries({ queryKey: ['group', expense?.groupId] });
       Alert.alert(
-        '✓ Dépense dupliquée',
-        'Une copie a été créée. Tu peux la modifier maintenant.',
+        t('expenses.duplicated'),
+        t('expense_flow.duplicated_msg'),
         [
           {
-            text: 'Modifier la copie',
+            text: t('expense_flow.edit_copy'),
             onPress: () =>
               router.replace(
                 `/expense/add?groupId=${expense?.groupId}&expenseId=${newExpense.id}&isEdit=true`
               ),
           },
-          { text: 'Plus tard', style: 'cancel' },
+          { text: t('expense_flow.later'), style: 'cancel' },
         ]
       );
     },
-    onError: () => Alert.alert('Erreur', 'Impossible de dupliquer la dépense.'),
+    onError: () => Alert.alert(t('common.error'), t('expense_flow.duplicate_error')),
   });
 
   // Ecran d'edition complet : montant, participants, parts egales ou
@@ -105,19 +107,19 @@ export default function ExpenseDetailScreen() {
   }
 
   function confirmDelete() {
-    Alert.alert('Supprimer la dépense ?', 'Cette action est irréversible.', [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Supprimer', style: 'destructive', onPress: () => deleteMutation.mutate() },
+    Alert.alert(t('expense_flow.delete_q'), t('expenses.delete_confirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('common.delete'), style: 'destructive', onPress: () => deleteMutation.mutate() },
     ]);
   }
 
   function confirmDuplicate() {
     Alert.alert(
-      'Dupliquer cette dépense ?',
-      `Une copie de "${expense?.description}" sera créée dans ce groupe.`,
+      t('expense_flow.duplicate_q'),
+      t('expenses.duplicate_confirm', { name: expense?.description }),
       [
-        { text: 'Annuler', style: 'cancel' },
-        { text: 'Dupliquer', onPress: () => duplicateMutation.mutate() },
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('expense_flow.duplicate_btn'), onPress: () => duplicateMutation.mutate() },
       ]
     );
   }
@@ -134,11 +136,11 @@ export default function ExpenseDetailScreen() {
     <View style={styles.screen}>
       <View style={[styles.header, { paddingTop: headerPaddingTop }]}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Text style={styles.backText}>← Retour</Text>
+          <Text style={styles.backText}>{t('common.back')}</Text>
         </TouchableOpacity>
         <Text style={styles.title} numberOfLines={1}>{expense.description}</Text>
         <TouchableOpacity onPress={startEditing} style={styles.editBtn}>
-          <Text style={styles.editBtnText}>Modifier</Text>
+          <Text style={styles.editBtnText}>{t('common.edit')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -146,22 +148,22 @@ export default function ExpenseDetailScreen() {
         {/* À compléter — la fiche reste accessible (Modifier / Supprimer) */}
         {expense.isComplete === false && (
           <View style={styles.todoBanner}>
-            <Text style={styles.todoTitle}>⏳ Dépense à compléter</Text>
+            <Text style={styles.todoTitle}>{t('expense_flow.todo_title')}</Text>
             <Text style={styles.todoText}>
               {expense.items?.length > 0
-                ? 'Certains articles ne sont assignés à personne.'
-                : 'La répartition ne couvre pas le montant total.'}
+                ? t('expense_flow.todo_items')
+                : t('expense_flow.todo_split')}
             </Text>
             {expense.items?.length > 0 ? (
               <TouchableOpacity
                 style={styles.todoBtn}
                 onPress={() => router.push(`/expense/add?groupId=${expense.groupId}&expenseId=${expense.id}&isEdit=true`)}
               >
-                <Text style={styles.todoBtnText}>Assigner les articles →</Text>
+                <Text style={styles.todoBtnText}>{t('expense_flow.assign_items')}</Text>
               </TouchableOpacity>
             ) : (
               <TouchableOpacity style={styles.todoBtn} onPress={startEditing}>
-                <Text style={styles.todoBtnText}>Choisir les participants →</Text>
+                <Text style={styles.todoBtnText}>{t('expense_flow.choose_people')}</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -172,7 +174,7 @@ export default function ExpenseDetailScreen() {
           <View style={styles.photoBlock}>
             <TouchableOpacity style={styles.photoBtn} onPress={() => setShowPhoto(v => !v)}>
               <Text style={styles.photoBtnText}>
-                {showPhoto ? '🙈 Masquer le ticket' : '🧾 Voir le ticket scanné'}
+                {showPhoto ? `🙈 ${t('expense_flow.hide_receipt')}` : `🧾 ${t('expense_flow.show_receipt')}`}
               </Text>
             </TouchableOpacity>
             {showPhoto && (
@@ -184,14 +186,14 @@ export default function ExpenseDetailScreen() {
         {/* Meta */}
         <Card>
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Date</Text>
+            <Text style={styles.metaLabel}>{t('expense_flow.date')}</Text>
             <Text style={styles.metaValue}>
-              {format(new Date(expense.createdAt), 'dd MMM yyyy', { locale: fr })}
+              {format(new Date(expense.createdAt), 'dd MMM yyyy', { locale: dateLocale })}
             </Text>
           </View>
           <Divider />
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Payé par</Text>
+            <Text style={styles.metaLabel}>{t('expenses.paid_by')}</Text>
             <View>
               {(expense.payments && expense.payments.length > 0 ? expense.payments : []).map((p: any) => (
                 <View key={p.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
@@ -208,7 +210,7 @@ export default function ExpenseDetailScreen() {
           </View>
           <Divider />
           <View style={styles.metaRow}>
-            <Text style={styles.metaLabel}>Total</Text>
+            <Text style={styles.metaLabel}>{t('expenses.total')}</Text>
             <Text style={[styles.metaValue, { fontFamily: fonts.mono, fontSize: 20 }]}>
               {fmt(expense.totalAmount)}
             </Text>
@@ -217,9 +219,9 @@ export default function ExpenseDetailScreen() {
             <>
               <Divider />
               <View style={styles.metaRow}>
-                <Text style={styles.metaLabel}>Ma part</Text>
+                <Text style={styles.metaLabel}>{t('expenses.my_share')}</Text>
                 <Text style={[styles.metaValue, { fontFamily: fonts.mono, fontSize: 16, color: colors.accent2 }]}>
-                  {fmt(mySplit.amount)}{mySplit.settled ? '  ✓ réglé' : ''}
+                  {fmt(mySplit.amount)}{mySplit.settled ? `  ${t('expenses.settled')}` : ''}
                 </Text>
               </View>
             </>
@@ -227,7 +229,7 @@ export default function ExpenseDetailScreen() {
         </Card>
 
         {/* Note / Commentaire */}
-        <SectionLabel label="Note" />
+        <SectionLabel label={t('expenses.note')} />
         <Card>
           {editingNote ? (
             <View>
@@ -235,7 +237,7 @@ export default function ExpenseDetailScreen() {
                 style={styles.noteInput}
                 value={noteText}
                 onChangeText={setNoteText}
-                placeholder="Ajouter une note ou un commentaire…"
+                placeholder={t('expense_flow.note_ph')}
                 placeholderTextColor={colors.text3}
                 multiline
                 numberOfLines={4}
@@ -243,7 +245,7 @@ export default function ExpenseDetailScreen() {
               />
               <View style={styles.noteActions}>
                 <TouchableOpacity onPress={() => setEditingNote(false)} style={styles.noteCancelBtn}>
-                  <Text style={styles.noteCancelText}>Annuler</Text>
+                  <Text style={styles.noteCancelText}>{t('common.cancel')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => noteMutation.mutate(noteText)}
@@ -251,7 +253,7 @@ export default function ExpenseDetailScreen() {
                   disabled={noteMutation.isPending}
                 >
                   <Text style={styles.noteSaveText}>
-                    {noteMutation.isPending ? '…' : 'Sauver'}
+                    {noteMutation.isPending ? '…' : t('expense_flow.save_short')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -261,7 +263,7 @@ export default function ExpenseDetailScreen() {
               {expense.note ? (
                 <Text style={styles.noteText}>{expense.note}</Text>
               ) : (
-                <Text style={styles.notePlaceholder}>Appuie pour ajouter une note…</Text>
+                <Text style={styles.notePlaceholder}>{t('expenses.note_placeholder')}</Text>
               )}
             </TouchableOpacity>
           )}
@@ -270,7 +272,7 @@ export default function ExpenseDetailScreen() {
         {/* Items (OCR) */}
         {expense.items.length > 0 && (
           <>
-            <SectionLabel label="Articles" />
+            <SectionLabel label={t('expenses.items')} />
             <Card>
               {expense.items.map((item: any, i: number) => (
                 <React.Fragment key={item.id}>
@@ -293,7 +295,7 @@ export default function ExpenseDetailScreen() {
         )}
 
         {/* Splits */}
-        <SectionLabel label="Répartition" />
+        <SectionLabel label={t('expenses.distribution')} />
         <Card>
           {expense.splits.map((split: any, i: number) => (
             <React.Fragment key={split.id}>
@@ -304,7 +306,7 @@ export default function ExpenseDetailScreen() {
                   <Text style={[styles.splitAmt, split.settled && { color: colors.green }]}>
                     {fmt(split.amount)}
                   </Text>
-                  {split.settled && <Text style={styles.settledTag}>✓ réglé</Text>}
+                  {split.settled && <Text style={styles.settledTag}>{t('expenses.settled')}</Text>}
                 </View>
               </View>
               {i < expense.splits.length - 1 && <Divider />}
@@ -314,14 +316,14 @@ export default function ExpenseDetailScreen() {
 
         {/* Actions */}
         <Button
-          label="Dupliquer cette dépense"
+          label={t('expenses.duplicate')}
           onPress={confirmDuplicate}
           variant="ghost"
           style={{ marginTop: 12 }}
           loading={duplicateMutation.isPending}
         />
         <Button
-          label="Supprimer la dépense"
+          label={t('expense_flow.delete_btn')}
           onPress={confirmDelete}
           variant="danger"
           style={{ marginTop: 8, marginBottom: 20 }}

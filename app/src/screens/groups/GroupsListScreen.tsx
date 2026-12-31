@@ -8,16 +8,17 @@ import { useAuthStore } from '../../store/authStore';
 import { AvatarRow, Pill, SectionLabel, Card, ScreenHeader, ActionPill } from '../../components/ui';
 import { colors, spacing, radius, shadows, fonts } from '../../theme';
 import { formatDistanceToNow } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { dateLocaleFor } from '../../i18n/dateLocale';
 import { Group } from '../../../../shared/types';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useT } from '../../store/langStore';
+import { useT, useLangStore } from '../../store/langStore';
 
 export default function GroupsListScreen() {
   const router = useRouter();
   const user = useAuthStore(s => s.user);
   const insets = useSafeAreaInsets();
   const t = useT();
+  const dateLocale = dateLocaleFor(useLangStore(s => s.locale));
 
   const { data: groups, isLoading, refetch } = useQuery({
     queryKey: ['groups'],
@@ -41,20 +42,19 @@ export default function GroupsListScreen() {
           <AvatarRow members={item.members} />
           <View style={styles.groupCardFooter}>
             <Text style={styles.groupDate}>
-              {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true, locale: fr })}
+              {formatDistanceToNow(new Date(item.createdAt), { addSuffix: true, locale: dateLocale })}
             </Text>
             <Text style={styles.groupArrow}>›</Text>
           </View>
         </View>
       </View>
     </TouchableOpacity>
-  ), [router, t]);
+  ), [router, t, dateLocale]);
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title="Splitit"
-        accentWord="it"
+        title="Scan2Split"
         subtitle={t('home.greeting', { name: user?.username })}
         rightContent={
           <>

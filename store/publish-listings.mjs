@@ -60,7 +60,7 @@ function readLocale(locale) {
   };
 }
 
-const locales = readdirSync(META).filter((d) => /^[a-z]{2}-[A-Z]{2}$/.test(d));
+const locales = readdirSync(META).filter((d) => /^[a-z]{2}-([A-Z]{2}|419)$/.test(d));
 if (locales.length === 0) {
   console.error('Aucune langue dans fastlane/metadata/android — lance d\'abord :');
   console.error('  node store/build-metadata.mjs');

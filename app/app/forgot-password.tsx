@@ -93,8 +93,8 @@ export default function ForgotPasswordScreen() {
           ) : (
             <>
               <View style={styles.titleBlock}>
-                <Text style={styles.title}>Nouveau mot de passe</Text>
-                <Text style={styles.sub}>Choisis un mot de passe d'au moins 8 caractères.</Text>
+                <Text style={styles.title}>{t('expense_flow.new_password_title')}</Text>
+                <Text style={styles.sub}>{t('expense_flow.new_password_sub')}</Text>
               </View>
               <Input label={t('auth.new_password')} placeholder="••••••••" value={password}
                 onChangeText={v => { setPassword(v); setError(''); }} secureTextEntry autoFocus />

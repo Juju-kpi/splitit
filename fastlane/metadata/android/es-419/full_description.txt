@@ -1,0 +1,35 @@
+Divide la cuenta y los gastos de grupo sin calculadora. Toma una foto del recibo, cada quien marca lo que consumió y Scan2Split calcula quién debe cuánto a quién.
+
+Restaurantes, viajes con amigos, departamento compartido, escapadas, regalos en común: crea un grupo, añade los gastos y las cuentas se hacen solas.
+
+ESCANEA EL RECIBO
+• Scan2Split lee los artículos línea por línea
+• Cada quien marca los suyos y paga exactamente su parte, no un promedio
+• El escaneo es gratuito e ilimitado
+
+SALDEN CUENTAS CON MENOS TRANSFERENCIAS
+En lugar de deber $12 a Marcos, $8 a Lea y $4 a Tomás, el grupo obtiene el menor número de transferencias posible para quedar a mano.
+
+VARIOS PAGADORES EN UN MISMO GASTO
+¿Dos o tres personas adelantaron el dinero? Indica cuánto puso cada una y Scan2Split hace el resto.
+
+REEMBOLSOS SIN DISCUSIONES
+• Las dos personas confirman, y solo entonces cambia el saldo
+• Se aceptan reembolsos parciales
+• La fecha, el importe y la forma de pago quedan guardados
+• ¿Un error? El reembolso se puede anular
+
+CUENTAS QUE PUEDES COMPROBAR
+Despliega el detalle: lo que adelantó cada quien, su parte, lo que devolvió y su saldo. El total da cero, y puedes verlo.
+
+NO TODOS NECESITAN UNA CUENTA
+Añade a un amigo que no esté registrado. Cuenta en el reparto de gastos como cualquier otro.
+
+EN ANDROID Y EN LA WEB
+Usa la misma cuenta y los mismos grupos desde cualquier navegador.
+
+• Monedas: dólar estadounidense (USD), euro (EUR), libra esterlina (GBP), franco suizo (CHF)
+• Idiomas: español, francés, inglés, alemán, italiano
+• Gratis y sin publicidad
+
+Instala Scan2Split antes de la próxima cuenta y crea tu primer grupo.

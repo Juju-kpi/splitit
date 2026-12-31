@@ -1,26 +1,35 @@
-Siete in sei al ristorante, arriva il conto e nessuno ha voglia di tirare fuori la calcolatrice. Ci pensa Splitit.
+Dividi il conto e le spese di gruppo senza calcolatrice. Fotografa lo scontrino, ognuno segna quello che ha preso e Scan2Split calcola chi deve quanto a chi.
 
-SCANSIONA INVECE DI SCRIVERE
-Fotografa lo scontrino. Splitit ne estrae le voci riga per riga. Ognuno segna quello che ha preso — e paga esattamente quello, non una quota media. La scansione è gratuita e illimitata.
+Ristorante, viaggi con amici, coinquilini, weekend fuori, regali in comune: crea un gruppo, aggiungi le spese e i conti si fanno da soli.
 
-PIÙ DI UN PAGANTE
-Una spesa può essere anticipata da due o tre persone insieme. Indica chi ha messo quanto, al resto pensa Splitit.
+SCANSIONA LO SCONTRINO
+• Scan2Split legge le voci riga per riga
+• Ognuno segna le sue e paga esattamente la propria quota, non una media
+• La scansione è gratuita e illimitata
 
-IL MINIMO DI BONIFICI
-Splitit non ti dice «devi 12 € a Marc, 8 € a Léa e 4 € a Tom». Compensa tutto e ti dà il minor numero possibile di bonifici per saldare il gruppo.
+SALDATE I CONTI CON MENO BONIFICI
+Invece di dovere 12 € a Marco, 8 € a Lea e 4 € a Tommaso, il gruppo ottiene il minor numero possibile di bonifici per essere in pari.
 
-RIMBORSI CHE NESSUNO CONTESTA
-Quando qualcuno ti restituisce i soldi, lo confermate in due. Finché l'altro non convalida, il saldo non si muove. Basta con i «te li ho già ridati» a fine vacanza. Ogni rimborso conserva data, importo e metodo di pagamento, e si può annullare.
+PIÙ PERSONE PAGANO LA STESSA SPESA
+In due o tre avete anticipato i soldi? Indica chi ha messo quanto, al resto pensa Scan2Split.
 
-PUOI VERIFICARE I NOSTRI CONTI
-Un pannello apre tutto il calcolo: quanto ha anticipato ciascuno, la sua quota, quanto ha rimborsato, la sua posizione. La somma fa zero, e puoi vederlo.
+RIMBORSI SENZA DISCUSSIONI
+• Confermano entrambe le persone, e solo allora il saldo cambia
+• I rimborsi parziali sono accettati
+• Data, importo e metodo di pagamento restano registrati
+• Un errore? Il rimborso si può annullare
 
-NON SERVE UN ACCOUNT A TUTTI
-Aggiungi un amico che non si è registrato. Compare nelle divisioni e nei rimborsi come tutti gli altri.
+CONTI CHE PUOI VERIFICARE
+Apri il dettaglio: quanto ha anticipato ciascuno, la sua quota, quanto ha rimborsato e il suo saldo. Il totale fa zero, e puoi vederlo.
 
-ANCHE SUL WEB
-Stesso account, stessi gruppi, da qualsiasi browser.
+NON SERVE UN ACCOUNT PER TUTTI
+Aggiungi un amico che non è registrato. Conta nella divisione delle spese come tutti gli altri.
 
-5 lingue (italiano, francese, inglese, spagnolo, tedesco) e 4 valute (CHF, EUR, USD, GBP).
+SU ANDROID E SUL WEB
+Usa lo stesso account e gli stessi gruppi da qualsiasi browser.
 
-Gratis, senza pubblicità.
+• Valute: euro (EUR), franco svizzero (CHF), dollaro (USD), sterlina (GBP)
+• Lingue: italiano, francese, inglese, tedesco, spagnolo
+• Gratis e senza pubblicità
+
+Installa Scan2Split prima del prossimo conto e crea il tuo primo gruppo.

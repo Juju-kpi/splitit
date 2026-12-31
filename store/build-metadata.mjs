@@ -39,7 +39,7 @@ rmSync(OUT, { recursive: true, force: true });
 
 for (const section of sections) {
   const header = section.split('\n', 1)[0];
-  const locale = header.match(/\(([a-z]{2}-[A-Z]{2})\)/)?.[1];
+  const locale = header.match(/\(([a-z]{2}-(?:[A-Z]{2}|419))\)/)?.[1];
   if (!locale) continue;                       // section libre (captures, notes)
 
   mkdirSync(join(OUT, locale), { recursive: true });

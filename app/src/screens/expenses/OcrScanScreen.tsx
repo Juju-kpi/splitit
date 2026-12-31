@@ -12,7 +12,7 @@ import { ocrApi } from '../../services/api';
 import Feather from '@expo/vector-icons/Feather';
 import { Button, Chip, Notice, Avatar, Divider } from '../../components/ui';
 import { colors, spacing, radius, fonts } from '../../theme';
-import { useFormatMoney } from '../../store/langStore';
+import { useFormatMoney, useT } from '../../store/langStore';
 import { OcrItem, GroupMember } from '../../../../shared/types';
 
 interface LocalItem extends OcrItem {
@@ -31,8 +31,9 @@ interface Props {
 
 export default function OcrScanScreen({ members, onComplete }: Props) {
   const fmt = useFormatMoney();
+  const t = useT();
   const [phase, setPhase] = useState<'pick' | 'scanning' | 'review'>('pick');
-  const [scanStatus, setScanStatus] = useState('Initialisation…');
+  const [scanStatus, setScanStatus] = useState(t('expense_flow.initializing'));
   const [items, setItems] = useState<LocalItem[]>([]);
   const [imageUrl, setImageUrl] = useState<string | undefined>();
   const [activeMember, setActiveMember] = useState<string>(members[0]?.id || '');
@@ -42,7 +43,7 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
       const gallery = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!gallery.granted) { Alert.alert('Permission requise', 'Autorise l\'accès caméra ou galerie.'); return; }
+      if (!gallery.granted) { Alert.alert(t('expense_flow.perm_title'), t('expense_flow.perm_msg')); return; }
     }
 
     const result = await ImagePicker.launchImageLibraryAsync({
@@ -56,11 +57,11 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
 
     setPhase('scanning');
     const steps = [
-      'Recadrage de l\'image…',
-      'Chargement du moteur OCR…',
-      'Détection du texte…',
-      'Extraction des articles…',
-      'Correction automatique…',
+      t('expense_flow.step_crop'),
+      t('expense_flow.step_load'),
+      t('expense_flow.step_text'),
+      t('expense_flow.step_items'),
+      t('expense_flow.step_fix'),
     ];
     let stepIdx = 0;
     const interval = setInterval(() => {
@@ -70,7 +71,7 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
     try {
       const result = await ocrApi.scan(uri);
       clearInterval(interval);
-      setScanStatus('Terminé ✓');
+      setScanStatus(t('expense_flow.done'));
 
       const localItems: LocalItem[] = result.items.map((item: OcrItem, i: number) => ({
         ...item,
@@ -87,7 +88,7 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
       setPhase('review');
     } catch (e) {
       clearInterval(interval);
-      Alert.alert('Erreur OCR', 'Impossible de traiter l\'image. Réessaie ou saisis manuellement.');
+      Alert.alert(t('expense_flow.ocr_error'), t('expense_flow.ocr_error_msg'));
       setPhase('pick');
     }
   }
@@ -96,11 +97,11 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
     const item = items.find(i => i.id === id);
     if (!item) return;
     Alert.alert(
-      'Retirer cet article ?',
+      t('expense_flow.remove_item_q'),
       `« ${item.name} » — ${item.price.toFixed(2)}`,
       [
-        { text: 'Annuler', style: 'cancel' },
-        { text: 'Retirer', style: 'destructive', onPress: () => setItems(prev => prev.filter(i => i.id !== id)) },
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: t('expense_flow.remove'), style: 'destructive', onPress: () => setItems(prev => prev.filter(i => i.id !== id)) },
       ],
     );
   }
@@ -145,11 +146,11 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
   if (phase === 'pick') {
     return (
       <View style={styles.pickContainer}>
-        <Notice text="Le scan OCR extrait automatiquement les articles du ticket. Tu peux corriger chaque ligne — tes corrections améliorent le modèle !" />
+        <Notice text={t('expense_flow.pick_notice')} />
         <TouchableOpacity style={styles.uploadZone} onPress={pickAndScan} activeOpacity={0.8}>
           <Text style={styles.uploadIcon}>📷</Text>
-          <Text style={styles.uploadTitle}>Photographier le ticket</Text>
-          <Text style={styles.uploadSub}>JPG, PNG · OCR gratuit</Text>
+          <Text style={styles.uploadTitle}>{t('expense_flow.take_photo')}</Text>
+          <Text style={styles.uploadSub}>{t('expense_flow.photo_sub')}</Text>
         </TouchableOpacity>
       </View>
     );
@@ -172,7 +173,7 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
   return (
     <ScrollView style={styles.reviewContainer} contentContainerStyle={{ paddingBottom: 40 }}>
       {/* Member selector */}
-      <Text style={styles.sectionLabel}>Cocher pour</Text>
+      <Text style={styles.sectionLabel}>{t('expense_flow.tick_for')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
         <View style={styles.chipRow}>
           {members.map(m => {
@@ -196,11 +197,11 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
       </ScrollView>
 
       {/* Items */}
-      <Notice variant="amber" text="Corriger un article = améliorer le modèle OCR. Merci !" />
+      <Notice variant="amber" text={t('expense_flow.fix_notice')} />
       <View style={styles.itemsCard}>
         <View style={styles.itemsHeader}>
-          <Text style={styles.itemsTitle}>Ticket scanné</Text>
-          <Text style={styles.itemsConf}>{Math.round((items[0]?.confidence || 0.85) * 100)}% confiance</Text>
+          <Text style={styles.itemsTitle}>{t('expense_flow.scanned_receipt')}</Text>
+          <Text style={styles.itemsConf}>{t('expense_flow.confidence', { pct: Math.round((items[0]?.confidence || 0.85) * 100) })}</Text>
         </View>
         {items.map((item, idx) => (
           <View key={item.id}>
@@ -222,11 +223,11 @@ export default function OcrScanScreen({ members, onComplete }: Props) {
 
       {/* Totals */}
       <View style={styles.totalRow}>
-        <Text style={styles.totalLabel}>Articles cochés</Text>
+        <Text style={styles.totalLabel}>{t('expense_flow.items_ticked')}</Text>
         <Text style={styles.totalAmt}>{fmt(totalChecked)} / {fmt(totalAll)}</Text>
       </View>
 
-      <Button label="Calculer les parts →" onPress={handleConfirm} style={{ marginTop: 16 }} />
+      <Button label={t('expense_flow.compute')} onPress={handleConfirm} style={{ marginTop: 16 }} />
     </ScrollView>
   );
 }
@@ -243,6 +244,7 @@ function ItemRow({ item, activeMemberId, members, onToggle, onRemove, onStartEdi
   onChangeName: (v: string) => void;
   onChangePrice: (v: string) => void;
 }) {
+  const t = useT();
   const checked = item.assignedTo.includes(activeMemberId);
   // Ce que les AUTRES ont deja coche. Sans ca, en passant de A a B on cochait
   // a l'aveugle : la case ne parle que du membre courant.
@@ -301,12 +303,12 @@ function ItemRow({ item, activeMemberId, members, onToggle, onRemove, onStartEdi
               )}
               {item.corrected && (
                 <View style={styles.correctedBadge}>
-                  <Text style={styles.correctedText}>corrigé ✓</Text>
+                  <Text style={styles.correctedText}>{t('expense_flow.corrected')}</Text>
                 </View>
               )}
             </View>
             <Text style={styles.ocrRaw}>
-              OCR brut: <Text style={{ fontFamily: fonts.mono }}>{item.ocrRaw}</Text>
+              {t('expense_flow.raw')}<Text style={{ fontFamily: fonts.mono }}>{item.ocrRaw}</Text>
               {'  '}{Math.round(item.confidence * 100)}%
             </Text>
           </>

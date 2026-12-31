@@ -1,26 +1,35 @@
-Sechs Leute beim Essen, die Rechnung kommt, und niemand will den Taschenrechner zücken. Splitit übernimmt das.
+Teile Rechnungen und Gruppenausgaben ohne Taschenrechner. Beleg fotografieren, jeder hakt ab, was er hatte, und Scan2Split rechnet aus, wer wem wie viel schuldet.
 
-SCANNEN STATT TIPPEN
-Fotografiere den Beleg. Splitit liest die Positionen Zeile für Zeile aus. Jeder hakt ab, was er hatte — und zahlt genau das, keinen Durchschnittsanteil. Das Scannen ist kostenlos und unbegrenzt.
+Restaurant, Urlaub mit Freunden, WG, Wochenendtrip, gemeinsames Geschenk: Gruppe erstellen, Ausgaben eintragen, und die Abrechnung erledigt sich von selbst.
 
-MEHRERE ZAHLER
-Eine Ausgabe können auch zwei oder drei Personen gemeinsam auslegen. Sag, wer wie viel beigesteuert hat, den Rest macht Splitit.
+KASSENBON SCANNEN
+• Scan2Split liest die Posten Zeile für Zeile aus
+• Jeder hakt seine ab und zahlt genau seinen Anteil, keinen Durchschnitt
+• Das Scannen ist kostenlos und unbegrenzt
 
-SO WENIGE ÜBERWEISUNGEN WIE MÖGLICH
-Splitit sagt dir nicht „du schuldest Marc 12 €, Léa 8 € und Tom 4 €". Es verrechnet alles und gibt dir die kleinstmögliche Zahl an Überweisungen, um die Gruppe auszugleichen.
+MIT WENIGEN ÜBERWEISUNGEN QUITT
+Statt Marc 12 €, Lea 8 € und Tom 4 € zu schulden, bekommt deine Gruppe die kleinstmögliche Zahl an Überweisungen, mit der alles ausgeglichen ist.
 
-RÜCKZAHLUNGEN, ÜBER DIE NIEMAND STREITET
-Wenn jemand zurückzahlt, bestätigen es beide Seiten. Solange der andere nicht zustimmt, ändert sich der Saldo nicht. Schluss mit „das hab ich dir längst gegeben" am Ende des Urlaubs. Jede Rückzahlung behält Datum, Betrag und Zahlungsweg — und lässt sich rückgängig machen.
+MEHRERE ZAHLER FÜR EINE AUSGABE
+Zwei oder drei Personen haben das Geld ausgelegt? Gib an, wer wie viel bezahlt hat, den Rest übernimmt Scan2Split.
 
-RECHNE UNS NACH
-Ein Panel klappt die ganze Rechnung auf: was jeder ausgelegt hat, seinen Anteil, was er zurückgezahlt hat, wo er steht. Die Summe ergibt null, und du kannst es sehen.
+RÜCKZAHLUNGEN OHNE STREIT
+• Beide Seiten bestätigen, erst dann ändert sich der Saldo
+• Teilbeträge sind möglich
+• Datum, Betrag und Zahlungsweg bleiben gespeichert
+• Vertan? Eine Rückzahlung lässt sich rückgängig machen
+
+EINE ABRECHNUNG ZUM NACHPRÜFEN
+Klapp die ganze Rechnung auf: was jeder ausgelegt hat, sein Anteil, was er zurückgezahlt hat und wie er steht. Die Summe ergibt null, und du kannst es sehen.
 
 NICHT ALLE BRAUCHEN EIN KONTO
-Füge Freunde hinzu, die sich nicht registriert haben. Sie erscheinen in Aufteilungen und Rückzahlungen wie alle anderen.
+Füge Freunde hinzu, die nicht registriert sind. Beim Kostenteilen zählen sie wie alle anderen.
 
-AUCH IM BROWSER
-Gleiches Konto, gleiche Gruppen, von jedem Browser aus.
+AUF ANDROID UND IM WEB
+Nutze dasselbe Konto und dieselben Gruppen in jedem Browser.
 
-5 Sprachen (Deutsch, Französisch, Englisch, Spanisch, Italienisch) und 4 Währungen (CHF, EUR, USD, GBP).
+• Währungen: Euro (EUR), Schweizer Franken (CHF), US-Dollar (USD), Britisches Pfund (GBP)
+• Sprachen: Deutsch, Französisch, Englisch, Spanisch, Italienisch
+• Kostenlos und ohne Werbung
 
-Kostenlos, ohne Werbung.
+Installiere Scan2Split vor der nächsten Rechnung und erstelle deine erste Gruppe.

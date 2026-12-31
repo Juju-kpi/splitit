@@ -1,26 +1,35 @@
-Vous êtes six au restaurant, l'addition arrive, et personne n'a envie de sortir une calculatrice. Splitit s'en charge.
+Partagez l'addition et les dépenses de groupe sans calculatrice. Photographiez le ticket, chacun coche ce qu'il a pris, et Scan2Split calcule qui doit combien à qui.
 
-SCANNEZ, NE SAISISSEZ PLUS
-Prenez le ticket en photo. Splitit en extrait les articles ligne par ligne. Chacun coche ce qu'il a pris — et paie exactement ça, pas une part moyenne. Le scan est gratuit et illimité.
+Restaurant, vacances entre amis, colocation, week-end, cadeau commun : créez un groupe, ajoutez les dépenses, et les comptes se font seuls.
 
-À PLUSIEURS PAYEURS
-Une dépense peut être avancée par deux ou trois personnes à la fois. Indiquez qui a mis combien, Splitit s'occupe du reste.
+SCANNEZ LE TICKET DE CAISSE
+• Scan2Split lit les articles ligne par ligne
+• Chacun coche les siens et paie exactement sa part, pas une moyenne
+• Le scan est gratuit et illimité
 
-LE MINIMUM DE VIREMENTS
-Splitit ne vous dit pas « tu dois 12 € à Marc, 8 € à Léa et 4 € à Tom ». Il compense tout et vous donne le plus petit nombre de virements possible pour solder le groupe.
+REMBOURSEZ-VOUS EN UN MINIMUM DE VIREMENTS
+Au lieu de devoir 12 € à Marc, 8 € à Léa et 4 € à Tom, le groupe obtient le plus petit nombre de virements possible pour être quitte.
 
-DES REMBOURSEMENTS QUE PERSONNE NE CONTESTE
-Quand quelqu'un rembourse, les deux parties confirment. Tant que l'autre n'a pas validé, le solde ne bouge pas. Fini les « je t'ai déjà rendu » de fin de vacances. Chaque remboursement garde sa date, son montant et son moyen de paiement, et reste annulable.
+PLUSIEURS PAYEURS POUR UNE MÊME DÉPENSE
+Deux ou trois personnes ont avancé l'argent ? Indiquez qui a mis combien, Scan2Split s'occupe du reste.
 
-VOUS POUVEZ VÉRIFIER NOS CALCULS
-Un panneau déplie le détail : ce que chacun a avancé, sa part, ce qu'il a remboursé, sa position. La somme tombe à zéro, et vous pouvez le constater.
+DES REMBOURSEMENTS SANS DISPUTE
+• Les deux personnes confirment, et le solde ne bouge qu'à ce moment-là
+• Les remboursements partiels sont acceptés
+• La date, le montant et le moyen de paiement restent enregistrés
+• Une erreur ? Le remboursement peut être annulé
 
-TOUT LE MONDE N'A PAS BESOIN DU COMPTE
-Ajoutez un ami sans compte à un groupe. Il apparaît dans les partages et les remboursements comme les autres.
+DES CALCULS QUE VOUS POUVEZ VÉRIFIER
+Dépliez le détail : ce que chacun a avancé, sa part, ce qu'il a remboursé et son solde. Le total tombe à zéro, sous vos yeux.
 
-AUSSI SUR LE WEB
-Le même compte, les mêmes groupes, depuis n'importe quel navigateur.
+VOS AMIS N'ONT PAS TOUS BESOIN D'UN COMPTE
+Ajoutez au groupe quelqu'un qui n'est pas inscrit. Il compte dans le partage des frais comme les autres.
 
-5 langues (français, anglais, espagnol, allemand, italien) et 4 devises (CHF, EUR, USD, GBP).
+SUR ANDROID ET SUR LE WEB
+Retrouvez le même compte et les mêmes groupes depuis n'importe quel navigateur.
 
-Gratuit, sans publicité.
+• Devises : euro (EUR), franc suisse (CHF), dollar (USD), livre sterling (GBP)
+• Langues : français, anglais, allemand, espagnol, italien
+• Gratuit et sans publicité
+
+Installez Scan2Split avant la prochaine addition, et créez votre premier groupe.
