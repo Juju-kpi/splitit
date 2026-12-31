@@ -1,10 +1,10 @@
-# Datenschutzerklärung — SplitIt
+# Datenschutzerklärung — Scan2Split
 
 *Zuletzt aktualisiert: 18. Juni 2026*
 
 ## 1. Erhobene Daten
 
-SplitIt erhebt ausschließlich die Daten, die für den Betrieb der App erforderlich sind:
+Scan2Split erhebt ausschließlich die Daten, die für den Betrieb der App erforderlich sind:
 
 - **E-Mail-Adresse und Benutzername** — um dein Konto anzulegen und zu identifizieren
 - **Ausgaben und Gruppen** — die Beträge, Beschreibungen und Aufteilungen, die du eingibst

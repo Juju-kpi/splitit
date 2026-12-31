@@ -101,7 +101,7 @@ function PrivacyInner() {
         </div>
 
         <div className="h-px bg-white/[0.06] mt-14 mb-6" />
-        <p className="text-[13px] text-text3">Splitit</p>
+        <p className="text-[13px] text-text3">Scan2Split</p>
       </div>
     </div>
   )

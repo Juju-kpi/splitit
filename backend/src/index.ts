@@ -121,7 +121,7 @@ cron.schedule('0 9 * * *', async () => {
     if (tokensToNotify.size === 0) return;
 
     await sendPushNotification(Array.from(tokensToNotify), {
-      title: 'SplitIt — Dépenses à compléter',
+      title: 'Scan2Split — Dépenses à compléter',
       body: `Tu as des dépenses en attente. Complète-les pour équilibrer les comptes.`,
       data: { type: 'reminder' },
     });
@@ -172,7 +172,7 @@ if (debtReminderCron !== 'off') {
 
       for (const entry of owed.values()) {
         await sendPushNotification(entry.tokens, {
-          title: 'SplitIt — Remboursements en attente',
+          title: 'Scan2Split — Remboursements en attente',
           body: entry.groups > 1
             ? `Tu dois ${entry.total.toFixed(2)} au total dans ${entry.groups} groupes.`
             : `Tu dois encore ${entry.total.toFixed(2)}. Pense a rembourser.`,
@@ -189,6 +189,6 @@ if (debtReminderCron !== 'off') {
 
 const PORT = process.env.PORT || 3001;
 app.listen(PORT, () => {
-  console.log(`✅ Splitit backend running on :${PORT}`);
+  console.log(`✅ Scan2Split backend running on :${PORT}`);
   logMailConfig();
 });

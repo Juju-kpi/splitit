@@ -181,7 +181,7 @@ def render(rows: list, holdout_ratio: float, min_corrections: int) -> str:
     ]
     return ('<!doctype html><html lang="fr"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>Corrections OCR — Splitit</title>'
+            '<title>Corrections OCR — Scan2Split</title>'
             f'<style>{CSS}</style></head><body>' + "\n".join(parts)
             + '</body></html>')
 

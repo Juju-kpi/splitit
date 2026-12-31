@@ -155,7 +155,7 @@ router.post('/forgot-password', async (req: Request, res: Response) => {
       try {
         await sendEmail({
           to: user.email,
-          subject: 'Réinitialisation de ton mot de passe SplitIt',
+          subject: 'Réinitialisation de ton mot de passe Scan2Split',
           html: `<div style="font-family:sans-serif;max-width:480px;margin:0 auto;padding:32px 24px;background:#0B0C0F;color:#F4F5F7;border-radius:12px"><h2 style="margin-top:0;color:#A899FF">Mot de passe oublié ?</h2><p>Clique sur le lien ci-dessous, valable <strong>1 heure</strong>.</p><a href="${resetUrl}" style="display:inline-block;margin:20px 0;padding:14px 28px;background:#7C6EFA;color:#fff;border-radius:8px;text-decoration:none;font-weight:600">Réinitialiser mon mot de passe</a><p style="color:#79808F;font-size:12px">Lien direct : ${resetUrl}</p></div>`,
         });
       } catch (e) {

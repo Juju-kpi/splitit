@@ -1,6 +1,6 @@
 {
-  "name": "Splitit — Partagez vos dépenses",
-  "short_name": "Splitit",
+  "name": "Scan2Split : partagez vos dépenses",
+  "short_name": "Scan2Split",
   "description": "Partagez vos dépenses entre amis avec scan OCR et remboursements automatiques",
   "start_url": "/home",
   "scope": "/",

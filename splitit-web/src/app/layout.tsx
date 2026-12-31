@@ -20,13 +20,13 @@ const geistMono = Geist_Mono({
 })
 
 export const metadata: Metadata = {
-  title: 'Splitit — Partagez vos dépenses',
+  title: 'Scan2Split : partagez vos dépenses',
   description: 'Partagez vos dépenses entre amis avec scan OCR et remboursements automatiques',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',
-    title: 'Splitit',
+    title: 'Scan2Split',
   },
   icons: {
     icon: '/icon-192.png',

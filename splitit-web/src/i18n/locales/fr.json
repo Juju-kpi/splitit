@@ -151,7 +151,7 @@
     "ghost_hint": "Tu peux ajouter quelqu'un qui n'a pas encore de compte — il pourra rejoindre plus tard avec le code d'invitation et récupérer ses dépenses.",
     "name_label": "Nom",
     "add_member_name_ph": "Ex. Léo",
-    "share_message": "Rejoins le groupe « {{name}} » sur Splitit !\nCode : {{code}}",
+    "share_message": "Rejoins le groupe « {{name}} » sur Scan2Split !\nCode : {{code}}",
     "share_error": "Impossible de partager.",
     "invite": "Inviter",
     "me": "moi",
@@ -412,8 +412,8 @@
   "update": {
     "title": "Nouvelle version disponible",
     "title_required": "Mise à jour nécessaire",
-    "body": "Splitit {{version}} est disponible sur le store. Installe-la pour profiter des dernières améliorations.",
-    "body_required": "Cette version de Splitit n'est plus compatible. Installe la dernière version pour continuer.",
+    "body": "Scan2Split {{version}} est disponible sur le store. Installe-la pour profiter des dernières améliorations.",
+    "body_required": "Cette version de Scan2Split n'est plus compatible. Installe la dernière version pour continuer.",
     "cta": "Mettre à jour",
     "later": "Plus tard"
   }

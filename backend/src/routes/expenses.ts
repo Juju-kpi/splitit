@@ -36,7 +36,7 @@ async function sendNewExpenseNotification(opts: {
     if (tokens.length === 0) return;
 
     await sendPushNotification(tokens, {
-      title: 'SplitIt — Nouvelle dépense',
+      title: 'Scan2Split — Nouvelle dépense',
       body: `${opts.description} · ${opts.totalAmount.toFixed(2)} ${opts.currency}`,
       data: { type: 'new_expense' },
     });

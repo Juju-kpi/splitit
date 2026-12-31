@@ -1,10 +1,10 @@
-# Suppression de compte — SplitIt
+# Suppression de compte — Scan2Split
 
 ## Comment supprimer votre compte
 
 ### Depuis l'application (recommandé)
 
-1. Ouvrez **SplitIt**
+1. Ouvrez **Scan2Split**
 2. Allez dans l'onglet **Réglages**
 3. Faites défiler jusqu'à **Zone de danger**
 4. Appuyez sur **Supprimer mon compte**
@@ -19,7 +19,7 @@
 Si vous n'avez plus accès à l'application, envoyez un email à **hello@splitit.app** avec :
 
 - L'adresse email associée à votre compte
-- L'objet : `Demande de suppression de compte SplitIt`
+- L'objet : `Demande de suppression de compte Scan2Split`
 
 Nous traiterons votre demande sous **7 jours ouvrés**.
 
@@ -43,5 +43,5 @@ Ces données ne sont plus liées à votre compte supprimé et ne peuvent pas êt
 
 ---
 
-*SplitIt — Application de partage de dépenses*
+*Scan2Split — Application de partage de dépenses*
 *Contact : ares88775@gmail.com*

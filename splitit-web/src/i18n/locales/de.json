@@ -151,7 +151,7 @@
     "ghost_hint": "Du kannst jemanden hinzufügen, der noch kein Konto hat — er kann später mit dem Einladungscode beitreten und seine Ausgaben übernehmen.",
     "name_label": "Name",
     "add_member_name_ph": "z. B. Leo",
-    "share_message": "Tritt der Gruppe „{{name}}\" auf Splitit bei!\nCode: {{code}}",
+    "share_message": "Tritt der Gruppe „{{name}}\" auf Scan2Split bei!\nCode: {{code}}",
     "share_error": "Teilen nicht möglich.",
     "invite": "Einladen",
     "me": "ich",
@@ -412,8 +412,8 @@
   "update": {
     "title": "Neue Version verfügbar",
     "title_required": "Update erforderlich",
-    "body": "Splitit {{version}} ist da. Installiere es für die neuesten Verbesserungen.",
-    "body_required": "Diese Version von Splitit wird nicht mehr unterstützt. Installiere die neueste, um fortzufahren.",
+    "body": "Scan2Split {{version}} ist da. Installiere es für die neuesten Verbesserungen.",
+    "body_required": "Diese Version von Scan2Split wird nicht mehr unterstützt. Installiere die neueste, um fortzufahren.",
     "cta": "Aktualisieren",
     "later": "Später"
   }

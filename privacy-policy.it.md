@@ -1,10 +1,10 @@
-# Informativa sulla privacy — SplitIt
+# Informativa sulla privacy — Scan2Split
 
 *Ultimo aggiornamento: 18 giugno 2026*
 
 ## 1. Dati raccolti
 
-SplitIt raccoglie soltanto i dati necessari al funzionamento dell'applicazione:
+Scan2Split raccoglie soltanto i dati necessari al funzionamento dell'applicazione:
 
 - **Indirizzo e-mail e nome utente** — per creare e identificare il tuo account
 - **Spese e gruppi** — gli importi, le descrizioni e le divisioni che inserisci

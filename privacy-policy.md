@@ -1,10 +1,10 @@
-# Politique de confidentialité — SplitIt
+# Politique de confidentialité — Scan2Split
 
 *Dernière mise à jour : 18 juin 2026*
 
 ## 1. Données collectées
 
-SplitIt collecte uniquement les données nécessaires au fonctionnement de l'application :
+Scan2Split collecte uniquement les données nécessaires au fonctionnement de l'application :
 
 - **Adresse email et nom d'utilisateur** — pour créer et identifier votre compte
 - **Dépenses et groupes** — les montants, descriptions et répartitions que vous saisissez

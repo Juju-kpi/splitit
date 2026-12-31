@@ -26,7 +26,7 @@ async function sendExportEmail(opts: { to: string; subject: string; html: string
   if (!adminEmail) throw new Error('ADMIN_EMAIL non configure et transport limite au proprietaire du compte');
   await sendEmail({
     to: adminEmail,
-    subject: `[Export SplitIt] Pour ${opts.to} — ${opts.subject}`,
+    subject: `[Export Scan2Split] Pour ${opts.to} — ${opts.subject}`,
     html: `<div style="background:#fffbeb;border:1px solid #fcd34d;padding:12px;border-radius:8px;margin-bottom:24px;font-family:sans-serif">
         <strong>Export demande par :</strong> ${opts.to}<br>
         <small style="color:#666">Sans domaine verifie, l'export est envoye a l'admin.</small>
@@ -209,7 +209,7 @@ router.post('/export', async (req: AuthRequest, res: Response) => {
 <html><head><meta charset="utf-8"></head>
 <body style="font-family:sans-serif;color:#111;max-width:700px;margin:0 auto;padding:32px">
   <div style="background:#0D1128;color:white;padding:24px;border-radius:12px;margin-bottom:32px">
-    <h1 style="margin:0;font-size:24px">SplitIt — Export de données</h1>
+    <h1 style="margin:0;font-size:24px">Scan2Split — Export de données</h1>
     <p style="margin:8px 0 0;opacity:0.7">Généré le ${new Date().toLocaleDateString('fr-CH')} pour ${user.username}</p>
   </div>
   <div style="background:#f3f4f6;border-radius:8px;padding:16px;margin-bottom:32px">
@@ -228,7 +228,7 @@ router.post('/export', async (req: AuthRequest, res: Response) => {
   try {
     await sendExportEmail({
       to: user.email,
-      subject: 'SplitIt — Export de tes données',
+      subject: 'Scan2Split — Export de tes données',
       html,
     });
     console.log(`[Export] Email sent to ${user.email}`);

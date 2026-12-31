@@ -14,8 +14,8 @@ export default function HomePage() {
   return (
     <div>
       <ScreenHeader
-        title="Splitit"
-        accentWord="it"
+        title="Scan2Split"
+        accentWord="Split"
         subtitle={t('home.greeting', { name: user?.username })}
         rightContent={
           <>

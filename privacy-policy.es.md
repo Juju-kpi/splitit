@@ -1,10 +1,10 @@
-# Política de privacidad — SplitIt
+# Política de privacidad — Scan2Split
 
 *Última actualización: 18 de junio de 2026*
 
 ## 1. Datos recogidos
 
-SplitIt solo recoge los datos necesarios para el funcionamiento de la aplicación:
+Scan2Split solo recoge los datos necesarios para el funcionamiento de la aplicación:
 
 - **Dirección de correo y nombre de usuario** — para crear e identificar tu cuenta
 - **Gastos y grupos** — los importes, descripciones y repartos que introduces

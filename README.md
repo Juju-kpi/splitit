@@ -1,4 +1,4 @@
-# Splitit — Bill Splitting App
+# Scan2Split — Bill Splitting App
 
 A full-stack bill splitting app (like Tricount) with OCR receipt scanning and a training feedback loop to improve OCR accuracy over time.
 

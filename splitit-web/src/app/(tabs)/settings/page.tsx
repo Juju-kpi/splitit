@@ -419,7 +419,7 @@ export default function SettingsPage() {
   <RowSep />
   <SettingRow icon={Star} label={t('settings.download_mobile')} onClick={() => window.open('https://play.google.com/store/apps/details?id=com.julien.splitit', '_blank')} />
   <RowSep />
-  <SettingRow icon={MessageCircle} label={t('settings.feedback')} onClick={() => window.open('mailto:ares88775@gmail.com?subject=Feedback SplitIt', '_blank')} />
+  <SettingRow icon={MessageCircle} label={t('settings.feedback')} onClick={() => window.open('mailto:ares88775@gmail.com?subject=Feedback Scan2Split', '_blank')} />
 </div>
 
         {/* Zone de danger */}
@@ -434,7 +434,7 @@ export default function SettingsPage() {
           }} />
         </div>
 
-        <p className="text-center text-[11px] text-text3 mt-8 mb-4">SplitIt {APP_VERSION} · {t('settings.made_with')}</p>
+        <p className="text-center text-[11px] text-text3 mt-8 mb-4">Scan2Split {APP_VERSION} · {t('settings.made_with')}</p>
       </div>
 
       {/* ── Color picker modal ── */}

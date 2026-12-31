@@ -144,7 +144,7 @@ router.post('/', async (req: AuthRequest, res: Response) => {
     const iPaid = me.id === from.id;
     await notifyCounterpart({
       memberId: pendingSide.id,
-      title: 'SplitIt — Remboursement a confirmer',
+      title: 'Scan2Split — Remboursement a confirmer',
       body: iPaid
         ? `${me.displayName} dit t'avoir rembourse ${settlement.amount.toFixed(2)} ${settlement.currency}.`
         : `${me.displayName} dit avoir recu ${settlement.amount.toFixed(2)} ${settlement.currency} de ta part.`,
@@ -196,7 +196,7 @@ router.post('/:id/confirm', async (req: AuthRequest, res: Response) => {
     const other = isFrom ? updated.toMember : updated.fromMember;
     await notifyCounterpart({
       memberId: other.id,
-      title: 'SplitIt — Remboursement valide',
+      title: 'Scan2Split — Remboursement valide',
       body: `${me.displayName} a confirme : ${updated.amount.toFixed(2)} ${updated.currency}. Le solde est a jour.`,
       data: { type: 'settlement_confirmed', groupId: updated.groupId, settlementId: updated.id },
     });
@@ -237,7 +237,7 @@ router.post('/:id/cancel', async (req: AuthRequest, res: Response) => {
     const otherId = me.id === settlement.fromMemberId ? settlement.toMemberId : settlement.fromMemberId;
     await notifyCounterpart({
       memberId: otherId,
-      title: 'SplitIt — Remboursement annule',
+      title: 'Scan2Split — Remboursement annule',
       body: `${me.displayName} a annule un remboursement de ${updated.amount.toFixed(2)} ${updated.currency}. La dette redevient due.`,
       data: { type: 'settlement_cancelled', groupId: updated.groupId, settlementId: updated.id },
     });

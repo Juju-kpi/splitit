@@ -1,10 +1,10 @@
-# Privacy Policy — SplitIt
+# Privacy Policy — Scan2Split
 
 *Last updated: 18 June 2026*
 
 ## 1. Data we collect
 
-SplitIt only collects the data the app needs to work:
+Scan2Split only collects the data the app needs to work:
 
 - **Email address and username** — to create and identify your account
 - **Expenses and groups** — the amounts, descriptions and splits you enter

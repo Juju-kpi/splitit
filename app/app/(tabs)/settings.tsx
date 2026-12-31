@@ -550,7 +550,7 @@ export default function SettingsScreen() {
           <SettingRow
             icon="message-circle"
             label={t('settings.feedback')}
-            onPress={() => Linking.openURL('mailto:ares88775@gmail.com?subject=Feedback SplitIt')}
+            onPress={() => Linking.openURL('mailto:ares88775@gmail.com?subject=Feedback Scan2Split')}
           />
         </Card>
 
@@ -562,7 +562,7 @@ export default function SettingsScreen() {
           <SettingRow icon="trash-2" label={t('settings.delete_account')} destructive onPress={openDeleteModal} />
         </Card>
 
-        <Text style={styles.footer}>SplitIt {APP_VERSION} · {t('settings.made_with')}</Text>
+        <Text style={styles.footer}>Scan2Split {APP_VERSION} · {t('settings.made_with')}</Text>
       </ScrollView>
 
       {/* ── Color picker modal ── */}

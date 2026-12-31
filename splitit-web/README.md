@@ -1,6 +1,6 @@
-# Splitit Web (PWA pour iPhone)
+# Scan2Split Web (PWA pour iPhone)
 
-Version web Next.js de l'app Splitit, conçue pour être ajoutée à l'écran d'accueil sur iPhone (PWA), avec le **même backend** que l'app mobile 
+Version web Next.js de l'app Scan2Split, conçue pour être ajoutée à l'écran d'accueil sur iPhone (PWA), avec le **même backend** que l'app mobile 
 
 ## Stack
 - Next.js 15 (App Router) + React 19 + TypeScript
@@ -21,7 +21,7 @@ npm run dev
 3. Ajouter la variable d'env `NEXT_PUBLIC_API_URL` =  (ou ton backend)
 4. Deploy
 
-Une fois en ligne, sur iPhone : ouvrir le lien dans Safari → bouton Partager → **Sur l'écran d'accueil**. L'app s'ouvre alors en plein écran, sans barre Safari, avec l'icône Splitit (`manifest.json` + `apple-touch-icon.png` déjà configurés).
+Une fois en ligne, sur iPhone : ouvrir le lien dans Safari → bouton Partager → **Sur l'écran d'accueil**. L'app s'ouvre alors en plein écran, sans barre Safari, avec l'icône Scan2Split (`manifest.json` + `apple-touch-icon.png` déjà configurés).
 
 ## Ce qui est implémenté (parité fonctionnelle avec l'app mobile)
 - Auth : inscription, connexion, mot de passe oublié / reset par lien email

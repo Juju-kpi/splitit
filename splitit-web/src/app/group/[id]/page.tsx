@@ -106,7 +106,7 @@ export default function GroupDetailPage() {
   const inviteUrl = typeof window !== 'undefined' ? `${window.location.origin}/group/join?code=${group.inviteCode}` : ''
 
   async function handleShare() {
-    const text = `Rejoins le groupe "${group.name}" sur Splitit !\nCode : ${group.inviteCode}`
+    const text = `Rejoins le groupe "${group.name}" sur Scan2Split !\nCode : ${group.inviteCode}`
     if (navigator.share) {
       try { await navigator.share({ text }) } catch {}
     } else {

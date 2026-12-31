@@ -19,7 +19,7 @@ export type PolicyLang = (typeof PRIVACY_LANGS)[number]
 export const PRIVACY: Record<PolicyLang, Policy> = {
   "fr": {
     "label": "Français",
-    "title": "Politique de confidentialité — SplitIt",
+    "title": "Politique de confidentialité — Scan2Split",
     "updated": "Dernière mise à jour : 18 juin 2026",
     "sections": [
       {
@@ -27,7 +27,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
         "blocks": [
           {
             "type": "p",
-            "text": "SplitIt collecte uniquement les données nécessaires au fonctionnement de l'application :"
+            "text": "Scan2Split collecte uniquement les données nécessaires au fonctionnement de l'application :"
           },
           {
             "type": "ul",
@@ -100,7 +100,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
   },
   "en": {
     "label": "English",
-    "title": "Privacy Policy — SplitIt",
+    "title": "Privacy Policy — Scan2Split",
     "updated": "Last updated: 18 June 2026",
     "sections": [
       {
@@ -108,7 +108,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
         "blocks": [
           {
             "type": "p",
-            "text": "SplitIt only collects the data the app needs to work:"
+            "text": "Scan2Split only collects the data the app needs to work:"
           },
           {
             "type": "ul",
@@ -181,7 +181,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
   },
   "es": {
     "label": "Español",
-    "title": "Política de privacidad — SplitIt",
+    "title": "Política de privacidad — Scan2Split",
     "updated": "Última actualización: 18 de junio de 2026",
     "sections": [
       {
@@ -189,7 +189,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
         "blocks": [
           {
             "type": "p",
-            "text": "SplitIt solo recoge los datos necesarios para el funcionamiento de la aplicación:"
+            "text": "Scan2Split solo recoge los datos necesarios para el funcionamiento de la aplicación:"
           },
           {
             "type": "ul",
@@ -262,7 +262,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
   },
   "de": {
     "label": "Deutsch",
-    "title": "Datenschutzerklärung — SplitIt",
+    "title": "Datenschutzerklärung — Scan2Split",
     "updated": "Zuletzt aktualisiert: 18. Juni 2026",
     "sections": [
       {
@@ -270,7 +270,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
         "blocks": [
           {
             "type": "p",
-            "text": "SplitIt erhebt ausschließlich die Daten, die für den Betrieb der App erforderlich sind:"
+            "text": "Scan2Split erhebt ausschließlich die Daten, die für den Betrieb der App erforderlich sind:"
           },
           {
             "type": "ul",
@@ -343,7 +343,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
   },
   "it": {
     "label": "Italiano",
-    "title": "Informativa sulla privacy — SplitIt",
+    "title": "Informativa sulla privacy — Scan2Split",
     "updated": "Ultimo aggiornamento: 18 giugno 2026",
     "sections": [
       {
@@ -351,7 +351,7 @@ export const PRIVACY: Record<PolicyLang, Policy> = {
         "blocks": [
           {
             "type": "p",
-            "text": "SplitIt raccoglie soltanto i dati necessari al funzionamento dell'applicazione:"
+            "text": "Scan2Split raccoglie soltanto i dati necessari al funzionamento dell'applicazione:"
           },
           {
             "type": "ul",

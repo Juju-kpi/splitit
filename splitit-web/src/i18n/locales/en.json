@@ -151,7 +151,7 @@
     "ghost_hint": "You can add someone who doesn't have an account yet — they'll be able to join later with the invite code and recover their expenses.",
     "name_label": "Name",
     "add_member_name_ph": "e.g. Leo",
-    "share_message": "Join the group \"{{name}}\" on Splitit!\nCode: {{code}}",
+    "share_message": "Join the group \"{{name}}\" on Scan2Split!\nCode: {{code}}",
     "share_error": "Couldn't share.",
     "invite": "Invite",
     "me": "me",
@@ -412,8 +412,8 @@
   "update": {
     "title": "New version available",
     "title_required": "Update required",
-    "body": "Splitit {{version}} is out. Install it to get the latest improvements.",
-    "body_required": "This version of Splitit is no longer supported. Install the latest one to carry on.",
+    "body": "Scan2Split {{version}} is out. Install it to get the latest improvements.",
+    "body_required": "This version of Scan2Split is no longer supported. Install the latest one to carry on.",
     "cta": "Update",
     "later": "Later"
   }

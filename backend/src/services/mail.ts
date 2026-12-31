@@ -55,9 +55,9 @@ export function canSendToAnyRecipient(): boolean {
 // silence. On lui prefere alors le compte SMTP configure.
 function resolveFrom(transport: MailTransport): string {
   const explicit = process.env.APP_FROM_EMAIL || process.env.EMAIL_FROM;
-  if (transport === 'resend') return explicit || 'SplitIt <onboarding@resend.dev>';
+  if (transport === 'resend') return explicit || 'Scan2Split <onboarding@resend.dev>';
   if (explicit && !explicit.includes('resend.dev')) return explicit;
-  if (SMTP_USER) return `SplitIt <${SMTP_USER}>`;
+  if (SMTP_USER) return `Scan2Split <${SMTP_USER}>`;
   return '';
 }
 
