@@ -269,13 +269,14 @@ export default function AddExpenseScreen() {
   // ── Montant total ─────────────────────────────────────────────────────
   const itemsTotal = useMemo(() => ocrItems.reduce((s, i) => s + i.price, 0), [ocrItems]);
 
-  const totalAmount = useMemo(() => {
-    if (ocrItems.length > 0) {
-      const override = parseFloat(receiptTotal.replace(',', '.'));
-      return receiptTotal.trim() !== '' && !isNaN(override) && override > 0 ? override : itemsTotal;
-    }
-    return parseFloat(amount.replace(',', '.')) || 0;
-  }, [ocrItems, itemsTotal, receiptTotal, amount]);
+  // Le total saisi depuis le ticket prime sur la somme des articles.
+  function totalOf(items: OcrItemLocal[]) {
+    if (items.length === 0) return parseFloat(amount.replace(',', '.')) || 0;
+    const override = parseFloat(receiptTotal.replace(',', '.'));
+    return override > 0 ? override : items.reduce((s, i) => s + i.price, 0);
+  }
+
+  const totalAmount = useMemo(() => totalOf(ocrItems), [ocrItems, receiptTotal, amount]);
 
   // Écart entre le total du ticket et la somme des articles = taxes, service,
   // arrondi de caisse. Il est réparti au prorata de ce que chacun a pris.
@@ -451,9 +452,12 @@ export default function AddExpenseScreen() {
 
   // ── Transition vers who_paid ──────────────────────────────────────────
   // FIX: en mode OCR, on ne valide PAS la description ici — elle arrive au step summary
-  function goToWhoPaid() {
-    if (ocrItems.length > 0) {
-      const assigned = ocrItems.some(i => i.assignedTo.length > 0);
+  // Le scan passe ses articles en argument : juste apres setOcrItems, l'etat lu ici
+  // est encore l'ancien (vide), d'ou un « Montant invalide » au premier appui.
+  function goToWhoPaid(items: OcrItemLocal[] = ocrItems) {
+    const total = totalOf(items);
+    if (items.length > 0) {
+      const assigned = items.some(i => i.assignedTo.length > 0);
       if (!assigned && !editMode) {
         Alert.alert(t('expense_flow.unassigned_title'), t('expense_flow.unassigned_msg'));
         return;
@@ -461,7 +465,7 @@ export default function AddExpenseScreen() {
     } else {
       // NOTE: la description n'est plus validée ici (pas ergonomique).
       // Elle est saisie/vérifiée au step "summary", après les payeurs — comme en mode OCR.
-      if (totalAmount <= 0) { Alert.alert(t('expense_flow.invalid_amount')); return; }
+      if (total <= 0) { Alert.alert(t('expense_flow.invalid_amount')); return; }
       if (!isCustomBalanced) {
         Alert.alert(
           t('expense_flow.split_wrong'),
@@ -471,8 +475,8 @@ export default function AddExpenseScreen() {
       }
     }
     setPayers(prev => {
-      if (prev.length === 1 && (!prev[0].amount || prev[0].amount === '0') && totalAmount > 0) {
-        return [{ ...prev[0], amount: totalAmount.toFixed(2) }];
+      if (prev.length === 1 && (!prev[0].amount || prev[0].amount === '0') && total > 0) {
+        return [{ ...prev[0], amount: total.toFixed(2) }];
       }
       return prev;
     });
@@ -881,7 +885,7 @@ export default function AddExpenseScreen() {
 
             <Button
               label={t('expense_flow.next_who_paid')}
-              onPress={goToWhoPaid}
+              onPress={() => goToWhoPaid()}
               style={{ marginTop: 8, marginBottom: Math.max(insets.bottom, 16) }}
             />
           </ScrollView>
@@ -898,7 +902,7 @@ export default function AddExpenseScreen() {
           onComplete={(items: any[], imageUrl?: string) => {
             setOcrItems(items);
             setOcrImageUrl(imageUrl);
-            goToWhoPaid();
+            goToWhoPaid(items);
           }}
         />
       </View>
@@ -1018,7 +1022,7 @@ export default function AddExpenseScreen() {
 
           <Button
             label={t('expense_flow.next_who_paid')}
-            onPress={goToWhoPaid}
+            onPress={() => goToWhoPaid()}
             style={{ marginTop: 8, marginBottom: Math.max(insets.bottom, 16) }}
           />
         </ScrollView>

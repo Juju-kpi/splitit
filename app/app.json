@@ -3,7 +3,7 @@
     "name": "Scan2Split",
     "owner": "areskpi",
     "slug": "splitit",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "scheme": "splitit",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -24,7 +24,7 @@
       }
     },
     "android": {
-      "versionCode": 10,
+      "versionCode": 11,
       "package": "com.julien.splitit",
       "googleServicesFile": "./google-services.json",
       "permissions": [
@@ -59,7 +59,15 @@
         }
       ],
       "expo-localization",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": true
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
