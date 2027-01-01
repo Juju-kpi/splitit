@@ -73,7 +73,6 @@ export default function RootLayout() {
     if (Platform.OS !== 'android') return;
     (async () => {
       try {
-        await NavigationBar.setBehaviorAsync('overlay-swipe');
         await NavigationBar.setVisibilityAsync('hidden');
       } catch { /* barre non pilotable : on la laisse */ }
     })();

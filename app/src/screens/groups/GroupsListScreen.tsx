@@ -70,7 +70,7 @@ export default function GroupsListScreen() {
         renderItem={renderGroup}
         contentContainerStyle={[styles.list, { paddingBottom: 100 + insets.bottom }]}
         refreshControl={
-          <RefreshControl refreshing={isLoading} onRefresh={refetch} tintColor={colors.accent} />
+          <RefreshControl refreshing={isLoading} onRefresh={() => { refetch(); }} tintColor={colors.accent} />
         }
         ListHeaderComponent={<SectionLabel label={t('groups.active')} />}
         ListEmptyComponent={
@@ -90,7 +90,7 @@ export default function GroupsListScreen() {
                 </TouchableOpacity>
               </View>
             </View>
-          ) : null
+          ) : undefined
         }
       />
     </View>

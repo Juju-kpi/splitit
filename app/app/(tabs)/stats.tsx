@@ -178,7 +178,7 @@ export default function StatsScreen() {
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[styles.scrollContent, { paddingBottom: 100 + insets.bottom }]}
-        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={refetch} tintColor={colors.accent} />}
+        refreshControl={<RefreshControl refreshing={isLoading} onRefresh={() => { refetch(); }} tintColor={colors.accent} />}
       >
         {/* Le chiffre qui compte, en premier */}
         {(myTotalPaid > 0 || Math.abs(netBalance) > 0.01) && (

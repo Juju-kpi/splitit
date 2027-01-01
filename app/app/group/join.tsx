@@ -201,7 +201,7 @@ export default function JoinGroupScreen() {
 
           <Button
             label={selectedMemberId ? t('groups.claim_confirm', { name: guestMembers.find(m => m.id === selectedMemberId)?.displayName }) : t('common.confirm')}
-            onPress={selectedMemberId ? handleJoin : undefined}
+            onPress={() => { if (selectedMemberId) handleJoin(); }}
             loading={joinMutation.isPending}
             style={{ marginTop: 16 }}
             disabled={!selectedMemberId}
