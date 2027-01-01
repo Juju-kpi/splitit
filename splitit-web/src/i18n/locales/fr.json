@@ -284,7 +284,7 @@
     "ocr_pending": "En attente",
     "ocr_before_next": "{{n}} corrections avant le prochain affinement",
     "ocr_uptodate": "✓ Modèle à jour",
-    "ocr_notice": "Chaque correction améliore l'OCR pour tout le monde. Les données sont anonymisées.",
+    "ocr_notice": "Tes corrections améliorent l'OCR pour tout le monde. Elles sont enregistrées sans ton nom ni ton e-mail.",
     "language_currency": "Langue & Devise",
     "language": "Langue",
     "currency": "Devise",

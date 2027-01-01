@@ -284,7 +284,7 @@
     "ocr_pending": "In attesa",
     "ocr_before_next": "{{n}} correzioni prima del prossimo affinamento",
     "ocr_uptodate": "✓ Modello aggiornato",
-    "ocr_notice": "Ogni correzione migliora l'OCR per tutti. I dati sono anonimizzati.",
+    "ocr_notice": "Le tue correzioni migliorano l'OCR per tutti. Vengono salvate senza il tuo nome né la tua e-mail.",
     "language_currency": "Lingua e valuta",
     "language": "Lingua",
     "currency": "Valuta",

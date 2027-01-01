@@ -15,7 +15,7 @@ export default function HomePage() {
     <div>
       <ScreenHeader
         title="Scan2Split"
-        subtitle={t('home.greeting', { name: user?.username })}
+        subtitle={user?.username ? t('home.greeting', { name: user.username }) : ' '}
         rightContent={
           <>
             <ActionPill label={t('common.join')} icon="🔗" onClick={() => router.push('/group/join')} />
