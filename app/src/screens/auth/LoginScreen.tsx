@@ -64,7 +64,7 @@ export default function LoginScreen() {
             <Text style={styles.logoMarkText}>S</Text>
           </View>
           <Text style={styles.logo}>
-            Split<Text style={{ color: colors.accent }}>it</Text>
+            Scan2Split
           </Text>
           <Text style={styles.tagline}>{t('auth.tagline')}</Text>
         </View>

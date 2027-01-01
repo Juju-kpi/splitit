@@ -41,7 +41,7 @@ export default function RegisterPage() {
           <div className="w-[60px] h-[60px] rounded-2xl bg-accent/10 border border-accent/30 flex items-center justify-center mb-3.5">
             <span className="text-3xl font-extrabold text-accent">S</span>
           </div>
-          <h1 className="text-[34px] font-extrabold tracking-tight text-text">Split<span className="text-accent">it</span></h1>
+          <h1 className="text-[34px] font-extrabold tracking-tight text-text">Scan2Split</h1>
           <p className="text-xs text-text3 mt-1.5 font-medium">{t('auth.register')}</p>
         </div>
 

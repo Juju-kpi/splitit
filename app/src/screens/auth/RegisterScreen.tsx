@@ -48,7 +48,7 @@ export default function RegisterScreen() {
           <View style={styles.logoMark}>
             <Text style={styles.logoMarkText}>S</Text>
           </View>
-          <Text style={styles.logo}>Split<Text style={{ color: colors.accent }}>it</Text></Text>
+          <Text style={styles.logo}>Scan2Split</Text>
           <Text style={styles.tagline}>{t('auth.register')}</Text>
         </View>
 
