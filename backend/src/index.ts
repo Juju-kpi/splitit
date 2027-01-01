@@ -76,6 +76,15 @@ app.get('/health', (_, res) => res.json({
   commit: (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7),
 }));
 
+// Lit reellement une table : sert a verifier que la base repond et, une fois
+// par jour (.github/workflows/keep-db-awake.yml), a eviter que Supabase ne la
+// mette en pause. Une base protegee par RLS lue avec le mauvais role ne renvoie
+// pas d'erreur mais zero ligne : d'ou le 503 quand rien n'est lisible.
+app.get('/api/health/db', async (_req, res) => {
+  const row = await prisma.user.findFirst({ select: { id: true } });
+  res.status(row ? 200 : 503).json({ ok: !!row });
+});
+
 app.use(errorHandler);
 
 // Une promesse oubliee ne doit pas arreter le service.

@@ -1,0 +1,38 @@
+name: Keep database awake
+
+# Supabase met en pause les projets gratuits sans activite. Une lecture par
+# jour, via chaque serveur, l'evite. En cas d'echec, GitHub previent par e-mail.
+
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write # seulement pour la derniere etape
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Read the database through each server
+        run: |
+          status=0
+          for host in splitit-9x32 splitit-13dz; do
+            # Un serveur Render endormi met jusqu'a une minute a repondre.
+            if curl -fsS --max-time 120 --retry 4 --retry-delay 20 --retry-all-errors \
+              "https://$host.onrender.com/api/health/db"; then
+              echo " $host ok"
+            else
+              echo "::error::$host ne lit pas la base"; status=1
+            fi
+          done
+          exit $status
+
+      # GitHub coupe les taches planifiees apres 60 jours sans commit.
+      - name: Keep this schedule enabled
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/keep-db-awake.yml/enable"
