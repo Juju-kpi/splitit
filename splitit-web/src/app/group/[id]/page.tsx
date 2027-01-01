@@ -26,7 +26,8 @@ import { groupsApi } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
 import { ChevronLeft, ChevronRight, Users, Share2, Clock, Plus, FileText, Receipt, Check } from 'lucide-react'
 import { Avatar, Pill, SectionLabel, Card, Button, FullScreenSpinner } from '@/components/ui'
-import { formatMoney, useT } from '@/store/langStore'
+import { useCurrency, useFormatMoney, useT } from '@/store/langStore'
+import { Alert } from '@/components/AlertHost'
 import { Balance, Settlement } from '@/types'
 
 function isExpenseIncomplete(exp: any): boolean {
@@ -47,6 +48,8 @@ export default function GroupDetailPage() {
   const qc = useQueryClient()
   const user = useAuthStore(s => s.user)
   const t = useT()
+  const fmt = useFormatMoney()
+  const cur = useCurrency()
   const [copied, setCopied] = useState(false)
 
   const { data: group, isLoading } = useQuery({
@@ -64,7 +67,6 @@ export default function GroupDetailPage() {
   if (isLoading || !group) return <FullScreenSpinner />
 
   const myMember = group.members.find((m: any) => m.userId === user?.id)
-  const currency = group.expenses?.[0]?.currency || 'EUR'
 
   const totalSpent: number = (group.expenses || []).reduce((s: number, e: any) => s + e.totalAmount, 0)
   const myShare: number = (group.expenses || []).reduce((sum: number, exp: any) => {
@@ -106,12 +108,16 @@ export default function GroupDetailPage() {
   const inviteUrl = typeof window !== 'undefined' ? `${window.location.origin}/group/join?code=${group.inviteCode}` : ''
 
   async function handleShare() {
-    const text = `Rejoins le groupe "${group.name}" sur Scan2Split !\nCode : ${group.inviteCode}`
-    if (navigator.share) {
-      try { await navigator.share({ text }) } catch {}
-    } else {
-      await navigator.clipboard.writeText(`${text}\n${inviteUrl}`)
-      setCopied(true); setTimeout(() => setCopied(false), 2000)
+    const text = t('groups.share_message', { name: group.name, code: group.inviteCode })
+    try {
+      if (navigator.share) await navigator.share({ text })
+      else {
+        // Navigateur sans menu de partage : on copie le message et le lien.
+        await navigator.clipboard.writeText(`${text}\n${inviteUrl}`)
+        setCopied(true); setTimeout(() => setCopied(false), 2000)
+      }
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') Alert.alert(t('common.error'), t('groups.share_error'))
     }
   }
 
@@ -119,96 +125,71 @@ export default function GroupDetailPage() {
     <div className="min-h-screen pb-28">
       <div className="px-5 pt-[max(env(safe-area-inset-top),28px)] pb-4 sticky top-0 z-20 glass">
         <div className="flex items-center justify-between">
-          <button onClick={() => router.push('/groups')} aria-label="Retour aux groupes"
+          <button onClick={() => router.push('/groups')} aria-label={t('common.back')}
             className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-text2 hover:bg-surface3 transition-colors">
             <ChevronLeft size={18} strokeWidth={1.75} />
           </button>
+          <h1 className="flex-1 min-w-0 text-center truncate mx-2 text-[17px] font-semibold text-text">{group.emoji} {group.name}</h1>
           <div className="flex items-center gap-2">
-            <button onClick={() => router.push(`/group/members?groupId=${group.id}`)} aria-label="Membres"
+            <button onClick={() => router.push(`/group/members?groupId=${group.id}`)} aria-label={t('groups.members')}
               className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-text2 hover:bg-surface3 transition-colors">
               <Users size={18} strokeWidth={1.75} />
             </button>
-            <button onClick={handleShare} aria-label="Inviter"
+            <button onClick={handleShare} aria-label={t('groups.invite')}
               className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-text2 hover:bg-surface3 transition-colors">
-              <Share2 size={18} strokeWidth={1.75} />
+              {copied ? <Check size={18} className="text-green" /> : <Share2 size={18} strokeWidth={1.75} />}
             </button>
           </div>
         </div>
-        <h1 className="text-[30px] font-semibold tracking-[-0.03em] text-text mt-5 leading-[1.1]">
-          {group.emoji} {group.name}
-        </h1>
-        <div className="flex items-center gap-2.5 mt-2.5 text-[13px]">
-          <button onClick={handleShare} className="text-text3 hover:text-text2 transition-colors">
-            {copied ? 'Copié !' : `Code ${group.inviteCode}`}
-          </button>
-          <span className="w-[3px] h-[3px] rounded-full bg-border2" />
-          <span className="text-text3">{group.members.length} membres</span>
-          {incompleteCount > 0 && (
-            <>
-              <span className="w-[3px] h-[3px] rounded-full bg-border2" />
-              <span className="flex items-center gap-1.5 text-amber">
-                <Clock size={13} strokeWidth={2} />
-                {incompleteCount} à compléter
-              </span>
-            </>
-          )}
-        </div>
       </div>
 
-      <div className="px-5">
+      <div className="px-5 pt-4">
         {/* Membres — meme information que sur mobile, rangee compacte */}
         <Card>
-          <p className="text-[13px] font-medium text-text3 mb-3.5">Membres ({group.members.length})</p>
+          <p className="text-[13px] font-medium text-text3 mb-3.5">{t('groups.members')} ({group.members.length})</p>
           <div className="flex flex-wrap gap-4">
             {group.members.map((m: any) => (
               <div key={m.id} className="flex flex-col items-center gap-2 w-16">
                 <Avatar initials={m.avatarInitials} color={m.avatarColor} size={40} />
                 <p className="text-xs text-text2 text-center truncate w-full">{m.displayName}</p>
-                {m.id === myMember?.id && <p className="text-[10px] text-text3">moi</p>}
+                {m.id === myMember?.id && <p className="text-[10px] text-text3">{t('groups.me')}</p>}
               </div>
             ))}
           </div>
         </Card>
 
 
-        {/* Ta position dans ce groupe — le chiffre qu'on vient chercher */}
-        {group.expenses?.length > 0 && (() => {
-          const myNet = Math.round((memberNet[myMember?.id] || 0) * 100) / 100
-          const even = Math.abs(myNet) < 0.005
-          return (
-            <div className="bg-surface rounded-2xl p-5 mb-3">
-              <p className="text-[13px] font-medium text-text3">
-                {even ? 'Tu es à jour' : myNet > 0 ? 'On te doit' : 'Tu dois'}
-              </p>
-              <p className={`text-[40px] leading-none font-mono font-medium mt-1.5 tracking-[-0.02em] ${
-                even ? 'text-text' : myNet > 0 ? 'text-green' : 'text-amber'
-              }`}>
-                {formatMoney(Math.abs(myNet), currency)}
-              </p>
-              <div className="flex items-center gap-5 mt-6">
-                <div className="flex-1">
-                  <p className="text-xs text-text3">Total du groupe</p>
-                  <p className="font-mono text-[15px] text-text mt-1">{formatMoney(totalSpent, currency)}</p>
-                </div>
-                <div className="w-px h-8 bg-white/[0.06]" />
-                <div className="flex-1">
-                  <p className="text-xs text-text3">Ma part</p>
-                  <p className="font-mono text-[15px] text-text mt-1">{formatMoney(myShare, currency)}</p>
-                </div>
-                <div className="w-px h-8 bg-white/[0.06]" />
-                <div className="flex-1">
-                  <p className="text-xs text-text3">Dépenses</p>
-                  <p className="font-mono text-[15px] text-text mt-1">{group.expenses.length}</p>
-                </div>
+        {/* Résumé — mêmes chiffres, dans le même ordre que sur mobile */}
+        {group.expenses?.length > 0 && (
+          <>
+            <SectionLabel label={t('groups.group_summary')} />
+            <Card>
+              <div className="flex items-center text-center">
+                {[
+                  { num: totalSpent.toFixed(2), unit: cur, label: t('groups.group_total') },
+                  { num: myShare.toFixed(2), unit: cur, label: t('expenses.my_share') },
+                  { num: String(group.expenses.length), unit: '', label: t('expenses.title') },
+                ].map((c, i) => (
+                  <div key={i} className={`flex-1 min-w-0 ${i ? 'border-l border-white/[0.06]' : ''}`}>
+                    <p className="font-mono text-[22px] leading-tight font-light text-text">{c.num}</p>
+                    {c.unit && <p className="text-[11px] text-text3">{c.unit}</p>}
+                    <p className="text-[11px] font-medium text-text3 mt-1">{c.label}</p>
+                  </div>
+                ))}
               </div>
-            </div>
-          )
-        })()}
+              {incompleteCount > 0 && (
+                <p className="mt-3.5 rounded-xl border border-amber/20 bg-amber/5 p-2.5 text-center text-[13px] font-semibold text-amber">
+                  {t(incompleteCount > 1 ? 'groups.incomplete_count_other' : 'groups.incomplete_count_one', { n: incompleteCount })}
+                </p>
+              )}
+            </Card>
+          </>
+        )}
 
         {/* Qui a avancé / qui doit — lecture visuelle des soldes */}
         {group.expenses?.length > 0 && (
           <>
-            <SectionLabel label="Positions" />
+            <SectionLabel label={t('balances.who_advanced')} />
             <Card>
               <div className="space-y-3.5">
                 {netRows.map(({ member: m, net }: any) => {
@@ -221,7 +202,7 @@ export default function GroupDetailPage() {
                       <Avatar initials={m.avatarInitials} color={m.avatarColor} size={30} />
                       <div className="flex-1 min-w-0">
                         <p className={`text-sm truncate ${isMe ? 'text-text font-medium' : 'text-text2'}`}>
-                          {m.displayName}{isMe ? ' (moi)' : ''}
+                          {m.displayName}
                         </p>
                         {/* Une seule direction : la couleur dit le sens, la
                             longueur dit l'ampleur. */}
@@ -234,16 +215,13 @@ export default function GroupDetailPage() {
                       <span className={`font-mono text-[15px] font-medium shrink-0 ${
                         creditor ? 'text-green' : debtor ? 'text-amber' : 'text-text3'
                       }`}>
-                        {net > 0 ? '+' : ''}{formatMoney(net, currency)}
+                        {net > 0 ? '+' : ''}{fmt(net)}
                       </span>
                     </div>
                   )
                 })}
               </div>
-              <p className="text-[13px] text-text3 mt-4 leading-relaxed">
-                Vert : cette personne a avancé plus que sa part. Orange : elle doit encore.
-                Les remboursements ci-dessous soldent tout en un minimum de virements.
-              </p>
+              <p className="text-[13px] text-text3 mt-4 leading-relaxed">{t('balances.net_hint')}</p>
             </Card>
           </>
         )}
@@ -263,7 +241,7 @@ export default function GroupDetailPage() {
               <div className="flex-1 min-w-0">
                 <p className="text-[15px] font-medium text-text">
                   {group.balances?.length > 0
-                    ? `${group.balances.length} remboursement${group.balances.length > 1 ? 's' : ''} a regler`
+                    ? t('settlements.to_settle', { n: group.balances.length })
                     : t('settlements.all_settled')}
                 </p>
                 {myPendingCount > 0 && (
@@ -277,14 +255,21 @@ export default function GroupDetailPage() {
           </>
         )}
         {/* Dépenses */}
-        <SectionLabel label="Dépenses" />
+        <SectionLabel label={t('expenses.title')} />
         <div className="space-y-2">
           {(group.expenses || []).length === 0 && (
-            <p className="text-sm text-text3 text-center py-6">Aucune dépense pour l&apos;instant.</p>
+            <div className="text-center py-10">
+              <p className="text-4xl mb-3">🧾</p>
+              <p className="text-[15px] font-semibold text-text">{t('expenses.none_yet')}</p>
+              <p className="text-[13px] text-text3 mt-1">{t('expenses.add_first')}</p>
+            </div>
           )}
           {(group.expenses || []).map((exp: any) => {
             const incomplete = isExpenseIncomplete(exp)
-            const payer = exp.payments?.[0]?.member?.displayName
+            const payments = exp.payments || []
+            const payer = payments.length > 1
+              ? payments.map((p: any) => `${p.member?.displayName} (${p.amount.toFixed(0)})`).join(', ')
+              : payments[0]?.member?.displayName ?? '?'
             return (
               <div key={exp.id} onClick={() => router.push(`/expense/${exp.id}`)}
                 className="bg-surface rounded-2xl p-4 cursor-pointer hover:bg-surface2 transition-colors flex items-center gap-3.5">
@@ -296,25 +281,24 @@ export default function GroupDetailPage() {
                     : exp.receiptImageUrl ? <Receipt size={17} strokeWidth={1.75} /> : <FileText size={17} strokeWidth={1.75} />}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <p className="text-[15px] font-medium text-text truncate">{exp.description}</p>
-                  <p className={`text-xs mt-0.5 ${incomplete ? 'text-amber' : 'text-text3'}`}>
-                    {incomplete
-                      ? 'Répartition à compléter'
-                      : `${payer ? payer + ' a payé · ' : ''}${new Date(exp.createdAt).toLocaleDateString('fr-FR')}`}
+                  <p className="text-[15px] font-medium text-text truncate">
+                    {exp.description}
+                    {incomplete && <span className="ml-2 text-[10px] font-semibold text-amber bg-amber/10 rounded-full px-2 py-0.5">{t('expenses.incomplete_badge')}</span>}
                   </p>
+                  <p className="text-xs mt-0.5 text-text3">{t('expenses.paid_by_lc', { who: payer })}</p>
+                  {incomplete && <p className="text-xs mt-0.5 text-amber">{t('expenses.complete_hint')}</p>}
                 </div>
-                <span className="font-mono text-base text-text shrink-0">{formatMoney(exp.totalAmount, exp.currency)}</span>
+                <span className="font-mono text-base text-text shrink-0">{fmt(exp.totalAmount)}</span>
               </div>
             )
           })}
         </div>
       </div>
 
-      <div className="fixed bottom-[max(env(safe-area-inset-bottom),16px)] left-0 right-0 px-5 max-w-sm mx-auto">
-        <Button label="Ajouter une dépense" icon={<Plus size={18} strokeWidth={2} />}
-          onClick={() => router.push(`/expense/add?groupId=${group.id}`)} />
-      </div>
-
+      <button onClick={() => router.push(`/expense/add?groupId=${group.id}`)} aria-label={t('expenses.add')}
+        className="fixed right-5 bottom-[calc(max(env(safe-area-inset-bottom),16px)+16px)] w-14 h-14 rounded-full bg-primary text-onPrimary flex items-center justify-center shadow-lg hover:bg-white transition-colors">
+        <Plus size={24} strokeWidth={2} />
+      </button>
     </div>
   )
 }

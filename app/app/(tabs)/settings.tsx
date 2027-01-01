@@ -24,7 +24,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { colors, spacing, radius, fonts } from '../../src/theme';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { format } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { dateLocaleFor } from '../../src/i18n/dateLocale';
 import i18n from '../../src/i18n';
 import { useLangStore, useT } from '../../src/store/langStore';
 import {
@@ -436,7 +436,7 @@ export default function SettingsScreen() {
           <SettingRow
             icon="calendar"
             label={t('settings.member_since')}
-            value={user?.createdAt ? format(new Date(user.createdAt), 'MMM yyyy', { locale: fr }) : '—'}
+            value={user?.createdAt ? format(new Date(user.createdAt), 'MMM yyyy', { locale: dateLocaleFor(useLangStore.getState().locale) }) : '—'}
           />
           <View style={styles.rowSeparator} />
           <SettingRow

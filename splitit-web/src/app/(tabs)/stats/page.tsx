@@ -342,11 +342,6 @@ export default function StatsPage() {
                   </div>
                   <div className="flex items-center">
                     <div className="flex-1 text-center">
-                      <p className="text-base font-mono font-medium text-text">{g.expenseCount}</p>
-                      <p className="text-[10px] text-text3 mt-0.5">{t('stats.expenses_lc')}</p>
-                    </div>
-                    <div className="w-px h-8 bg-white/5" />
-                    <div className="flex-1 text-center">
                       <p className="text-base font-mono font-medium text-text2">{total !== null ? total.toFixed(0) : '—'}</p>
                       <p className="text-[10px] text-text3 mt-0.5">{t('stats.total_cur', { cur: currency })}</p>
                     </div>

@@ -899,6 +899,8 @@ export default function AddExpenseScreen() {
         <Header title={t('expenses.scan')} onBack={() => setStep('select')} insets={insets} />
         <OcrScanScreen
           members={members}
+          initialItems={ocrItems as any}
+          initialImageUrl={ocrImageUrl}
           onComplete={(items: any[], imageUrl?: string) => {
             setOcrItems(items);
             setOcrImageUrl(imageUrl);

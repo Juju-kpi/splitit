@@ -19,7 +19,8 @@ import {
 } from 'lucide-react'
 import { useLangStore, useT } from '@/store/langStore'
 import { format } from 'date-fns'
-import { fr } from 'date-fns/locale'
+import { dateLocaleFor } from '@/i18n/dateLocale'
+import { Alert } from '@/components/AlertHost'
 
 // Lue depuis package.json : ecrite a la main, elle derivait.
 import pkg from '../../../../package.json'
@@ -151,7 +152,7 @@ export default function SettingsPage() {
   const [deleteModal, setDeleteModal] = useState(false)
 
   const [selectedColor, setSelectedColor] = useState(user?.avatarColor || AVATAR_COLORS[0])
-  const [selectedLang, setSelectedLang] = useState((user as any)?.preferredLanguage ?? 'fr')
+  const [selectedLang, setSelectedLang] = useState((user as any)?.preferredLanguage ?? useLangStore.getState().locale)
   const [selectedCurrency, setSelectedCurrency] = useState((user as any)?.preferredCurrency ?? 'CHF')
 
   // Notifications
@@ -169,7 +170,6 @@ export default function SettingsPage() {
   const [deleteError, setDeleteError] = useState('')
 
   // Export
-  const [exportSent, setExportSent] = useState(false)
   const [exportLoading, setExportLoading] = useState(false)
 
   // OCR stats
@@ -241,7 +241,7 @@ export default function SettingsPage() {
           const perm = await Notification.requestPermission()
           setNotifPermission(perm)
           if (perm !== 'granted') {
-            alert(t('settings.perm_denied_msg_web'))
+            Alert.alert(t('settings.perm_denied'), t('settings.perm_denied_msg_web'))
             setNotifLoading(false); return
           }
         }
@@ -251,7 +251,7 @@ export default function SettingsPage() {
         if (value) {
           token = await getWebPushSubscription()
           if (!token) {
-            alert(t('settings.push_token_err'))
+            Alert.alert(t('common.error'), t('settings.push_token_err'))
             setNotifLoading(false); return
           }
         } else {
@@ -278,6 +278,7 @@ export default function SettingsPage() {
       else setNotifReminder(value)
     } catch (e: any) {
       console.error('[Notif]', e)
+      Alert.alert(t('common.error'), e?.response?.data?.error || t('settings.notif_update_err'))
     } finally {
       setNotifLoading(false)
     }
@@ -286,6 +287,7 @@ export default function SettingsPage() {
   const colorMutation = useMutation({
     mutationFn: (color: string) => userApi.updateProfile({ avatarColor: color }),
     onSuccess: (data) => { setUser(data); setColorModal(false) },
+    onError: () => Alert.alert(t('common.error'), t('settings.color_save_err')),
   })
 
   const langMutation = useMutation({
@@ -303,6 +305,23 @@ export default function SettingsPage() {
     onSuccess: async () => { setDeleteModal(false); await logout(); router.replace('/auth/login') },
     onError: (e: any) => setDeleteError(e?.response?.data?.error || t('settings.wrong_password')),
   })
+
+  function handleExport() {
+    Alert.alert(t('settings.export_data'), t('settings.export_confirm', { email: user?.email }), [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('common.send'), onPress: async () => {
+          setExportLoading(true)
+          try {
+            await userApi.requestDataExport()
+            Alert.alert(t('settings.export_sent'), t('settings.export_check', { email: user?.email }))
+          } catch (e: any) {
+            Alert.alert(t('settings.export_err'), e?.response?.data?.error || e?.message)
+          } finally { setExportLoading(false) }
+        },
+      },
+    ])
+  }
 
   const currentLang = LANGUAGES.find(l => l.code === selectedLang) ?? LANGUAGES[0]
   const currentCurrency = CURRENCIES.find(c => c.code === selectedCurrency) ?? CURRENCIES[0]
@@ -362,7 +381,7 @@ export default function SettingsPage() {
         {/* Mon compte */}
         <SectionLabel label={t('settings.account')} />
         <div className="glass-card rounded-2xl overflow-hidden p-0 mb-3">
-          <SettingRow icon={Calendar} label={t('settings.member_since')} value={user?.createdAt ? format(new Date(user.createdAt), 'MMM yyyy', { locale: fr }) : '—'} />
+          <SettingRow icon={Calendar} label={t('settings.member_since')} value={user?.createdAt ? format(new Date(user.createdAt), 'MMM yyyy', { locale: dateLocaleFor(useLangStore.getState().locale) }) : '—'} />
           <RowSep />
           <SettingRow icon={Droplet} label={t('settings.profile_color')} onClick={() => setColorModal(true)}
             right={<div className="w-6 h-6 rounded-full border-2 border-border flex-shrink-0" style={{ backgroundColor: user?.avatarColor || '#C9CEDA' }} />}
@@ -402,10 +421,7 @@ export default function SettingsPage() {
         {/* Confidentialité */}
         <SectionLabel label={t('settings.privacy')} />
         <div className="glass-card rounded-2xl overflow-hidden p-0 mb-3">
-          <SettingRow icon={Download} label={t('settings.export_data')} onClick={async () => {
-            setExportLoading(true)
-            try { await userApi.requestDataExport(); setExportSent(true) } catch {} finally { setExportLoading(false) }
-          }} value={exportSent ? t('settings.export_sent') : exportLoading ? '…' : undefined} />
+          <SettingRow icon={Download} label={t('settings.export_data')} onClick={handleExport} value={exportLoading ? '…' : undefined} />
           <RowSep />
           <SettingRow icon={Lock} label={t('settings.privacy_policy')} onClick={() => window.open(`${PRIVACY_BASE}?lang=${useLangStore.getState().locale}`, '_blank')} />
           <RowSep />
@@ -425,8 +441,11 @@ export default function SettingsPage() {
         {/* Zone de danger */}
         <SectionLabel label={t('settings.danger')} />
         <div className="glass-card rounded-2xl overflow-hidden p-0">
-          <SettingRow icon={LogOut} label={t('settings.logout_row')} onClick={async () => {
-            if (confirm(t('settings.logout_confirm_web'))) { await logout(); router.replace('/auth/login') }
+          <SettingRow icon={LogOut} label={t('settings.logout_row')} onClick={() => {
+            Alert.alert(t('auth.logout'), t('auth.logout_confirm'), [
+              { text: t('common.cancel'), style: 'cancel' },
+              { text: t('auth.logout'), style: 'destructive', onPress: async () => { await logout(); router.replace('/auth/login') } },
+            ])
           }} />
           <RowSep />
           <SettingRow icon={Trash2} label={t('settings.delete_account')} destructive onClick={() => {

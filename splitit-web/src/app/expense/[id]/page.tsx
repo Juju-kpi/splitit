@@ -1,180 +1,223 @@
 'use client'
-// src/app/expense/[id]/page.tsx
-// Ajouts vs original :
-//   - Bouton "Compléter la dépense" si isComplete=false (edit mode → add/page)
-//   - Assignation des articles visible item par item avec membres assignés
-//   - Note de la dépense si présente
+// src/app/expense/[id]/page.tsx — port de app/app/expense/[id].tsx
+import { Fragment, useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { expensesApi } from '@/lib/api'
+import { format } from 'date-fns'
+import { expensesApi, groupsApi } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
-import { Avatar, Button, Pill, FullScreenSpinner } from '@/components/ui'
-import { formatMoney } from '@/store/langStore'
+import { Alert } from '@/components/AlertHost'
+import { Avatar, Button, Card, Divider, FullScreenSpinner, SectionLabel } from '@/components/ui'
+import { useFormatMoney, useLangStore, useT } from '@/store/langStore'
+import { dateLocaleFor } from '@/i18n/dateLocale'
 
 export default function ExpenseDetailPage() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const qc = useQueryClient()
   const user = useAuthStore(s => s.user)
+  const t = useT()
+  const fmt = useFormatMoney()
+  const dateLocale = dateLocaleFor(useLangStore(s => s.locale))
+  const [showPhoto, setShowPhoto] = useState(false)
+  const [noteText, setNoteText] = useState('')
+  const [editingNote, setEditingNote] = useState(false)
 
-  const { data: expense, isLoading } = useQuery({
+  const { data: expense, isLoading } = useQuery<any>({
     queryKey: ['expense', id],
     queryFn: () => expensesApi.get(id),
     enabled: !!id,
   })
+  const { data: group } = useQuery<any>({
+    queryKey: ['group', expense?.groupId],
+    queryFn: () => groupsApi.get(expense!.groupId),
+    enabled: !!expense?.groupId,
+  })
 
-  // Toucher à une dépense change les soldes du groupe et le compteur de la
-  // liste. Sans ces invalidations, l'écran de groupe restait sur ses chiffres
-  // d'avant pendant les 30 s de fraîcheur du cache — on supprimait une dépense
-  // et le remboursement affiché ne bougeait pas.
+  useEffect(() => {
+    if (expense?.note !== undefined) setNoteText(expense.note || '')
+  }, [expense?.note])
+
+  const editUrl = (expenseId: string) => `/expense/add?groupId=${expense?.groupId}&expenseId=${expenseId}&edit=true`
+
+  // Toucher à une dépense change les soldes du groupe et le compteur de la liste.
   const refreshGroup = () => {
     qc.invalidateQueries({ queryKey: ['group'] })
     qc.invalidateQueries({ queryKey: ['groups'] })
   }
 
-  const settleMutation = useMutation({
-    mutationFn: (memberId: string) => expensesApi.settle(id, memberId),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['expense', id] }); refreshGroup() },
-  })
-
   const deleteMutation = useMutation({
     mutationFn: () => expensesApi.delete(id),
     onSuccess: () => {
       refreshGroup()
-      qc.removeQueries({ queryKey: ['expense', id] })
       router.replace(`/group/${expense?.groupId}`)
+      qc.removeQueries({ queryKey: ['expense', id] })
     },
+    onError: (e: any) => Alert.alert(t('common.error'), e?.response?.data?.error),
   })
-
+  const noteMutation = useMutation({
+    mutationFn: (note: string) => expensesApi.update(id, { note } as any),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['expense', id] }); setEditingNote(false) },
+    onError: () => Alert.alert(t('common.error'), t('expense_flow.note_error')),
+  })
   const duplicateMutation = useMutation({
     mutationFn: () => expensesApi.duplicate(id),
-    onSuccess: (e: any) => { refreshGroup(); router.replace(`/expense/${e.id}`) },
+    onSuccess: (copy: any) => {
+      refreshGroup()
+      Alert.alert(t('expenses.duplicated'), t('expense_flow.duplicated_msg'), [
+        { text: t('expense_flow.later'), style: 'cancel' },
+        { text: t('expense_flow.edit_copy'), onPress: () => router.replace(editUrl(copy.id)) },
+      ])
+    },
+    onError: () => Alert.alert(t('common.error'), t('expense_flow.duplicate_error')),
   })
 
   if (isLoading || !expense) return <FullScreenSpinner />
 
-  const isIncomplete = expense.isComplete === false || (
-    (expense.items || []).some((it: any) => !it.assignedTo || it.assignedTo.length === 0)
-  )
+  const items: any[] = expense.items || []
+  const splits: any[] = expense.splits || []
+  const payments: any[] = expense.payments || []
+  const myMember = (group?.members || []).find((m: any) => m.userId === user?.id)
+  const mySplit = splits.find(s => s.memberId === myMember?.id)
+  const startEditing = () => router.push(editUrl(expense.id))
+
+  const confirmDelete = () => Alert.alert(t('expense_flow.delete_q'), t('expenses.delete_confirm'), [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('common.delete'), style: 'destructive', onPress: () => deleteMutation.mutate() },
+  ])
+  const confirmDuplicate = () => Alert.alert(t('expense_flow.duplicate_q'), t('expenses.duplicate_confirm', { name: expense.description }), [
+    { text: t('common.cancel'), style: 'cancel' },
+    { text: t('expense_flow.duplicate_btn'), onPress: () => duplicateMutation.mutate() },
+  ])
+
+  const pill = 'bg-surface2 px-3.5 min-h-[40px] rounded-full text-xs font-medium text-text2 shrink-0 hover:bg-surface3 transition-colors'
 
   return (
     <div className="min-h-screen pb-[max(env(safe-area-inset-bottom),40px)]">
-      {/* Header sticky */}
-      <div className="px-5 pt-[max(env(safe-area-inset-top),28px)] pb-4 sticky top-0 z-20 glass border-b border-white/5">
-        <div className="flex items-center justify-between">
-          <button onClick={() => router.push(`/group/${expense.groupId}`)}
-            className="bg-surface2 border border-border/50 px-3 py-1.5 rounded-full text-xs font-medium text-text2">
-            ← Groupe
-          </button>
-          {isIncomplete && <Pill label="⏳ À compléter" variant="amber" />}
-        </div>
+      <div className="px-5 pt-[max(env(safe-area-inset-top),28px)] pb-4 sticky top-0 z-20 glass flex items-center gap-3">
+        <button onClick={() => router.back()} className={pill}>{t('common.back')}</button>
+        <h1 className="flex-1 min-w-0 truncate text-center text-base font-semibold text-text">{expense.description}</h1>
+        <button onClick={startEditing} className={pill}>{t('common.edit')}</button>
       </div>
 
-      <div className="px-5 py-5 max-w-sm mx-auto">
-        <h1 className="text-2xl font-bold text-text mb-1">{expense.description}</h1>
-        <p className="text-xs text-text3 mb-4">
-          {new Date(expense.createdAt).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}
-          {expense.note && <span className="ml-2 text-text3">· {expense.note}</span>}
-        </p>
-
-        {/* Montant */}
-        <div className="glass-card rounded-2xl p-5 mb-4">
-          <p className="text-[13px] font-medium text-text3 mb-1">Montant total</p>
-          <p className="text-3xl font-light text-text font-mono">{formatMoney(expense.totalAmount, expense.currency)}</p>
-        </div>
-
-        {/* Bannière "À compléter" avec CTA */}
-        {isIncomplete && (
-          <div className="bg-amber/5 border border-amber/20 rounded-xl p-4 mb-4">
-            <p className="text-sm font-semibold text-amber mb-1">⏳ Dépense à compléter</p>
-            <p className="text-xs text-text2 mb-3">
-              {expense.items?.length > 0
-                ? "Certains articles n'ont pas encore été assignés à un membre."
-                : 'La répartition ne couvre pas le montant total — choisis qui participe.'}
-            </p>
-            <button
-              onClick={() => router.push(`/expense/add?groupId=${expense.groupId}&expenseId=${expense.id}&edit=true`)}
-              className="text-xs font-semibold text-text bg-surface3 ring-1 ring-white/[0.08] hover:bg-surface2 transition-colors px-4 py-2 rounded-full">
-              {expense.items?.length > 0 ? 'Assigner les articles →' : 'Choisir les participants →'}
+      <div className="px-5 py-4">
+        {expense.isComplete === false && (
+          <div className="bg-amber/5 border border-amber/20 rounded-2xl p-4 mb-3">
+            <p className="text-sm font-semibold text-amber mb-1">{t('expense_flow.todo_title')}</p>
+            <p className="text-[13px] text-text2 mb-3">{items.length > 0 ? t('expense_flow.todo_items') : t('expense_flow.todo_split')}</p>
+            <button onClick={startEditing} className={pill}>
+              {items.length > 0 ? t('expense_flow.assign_items') : t('expense_flow.choose_people')}
             </button>
           </div>
         )}
 
-        {/* Payé par */}
-        <p className="text-[13px] font-medium text-text3 mb-2">Payé par</p>
-        <div className="space-y-2 mb-5">
-          {(expense.payments || []).map((p: any) => (
-            <div key={p.id} className="flex items-center gap-3 bg-surface rounded-2xl p-3.5">
-              <Avatar initials={p.member?.avatarInitials || '?'} color={p.member?.avatarColor || '#666'} size={32} />
-              <span className="flex-1 text-sm text-text">{p.member?.displayName}</span>
-              <span className="font-mono text-sm font-semibold text-text">{formatMoney(p.amount, expense.currency)}</span>
-            </div>
-          ))}
-        </div>
+        {expense.receiptImageUrl && (
+          <div className="mb-3">
+            <button onClick={() => setShowPhoto(v => !v)} className="w-full bg-surface rounded-xl min-h-[44px] text-sm font-medium text-accent2 hover:bg-surface2 transition-colors">
+              {showPhoto ? `🙈 ${t('expense_flow.hide_receipt')}` : `🧾 ${t('expense_flow.show_receipt')}`}
+            </button>
+            {showPhoto && <img src={expense.receiptImageUrl} alt={t('expense_flow.scanned_receipt')} className="w-full rounded-xl mt-2 object-contain max-h-[480px]" />}
+          </div>
+        )}
 
-        {/* Répartition */}
-        <p className="text-[13px] font-medium text-text3 mb-2">Répartition</p>
-        <div className="space-y-2 mb-5">
-          {(expense.splits || []).map((s: any) => (
-            <div key={s.id} className="flex items-center gap-3 bg-surface rounded-2xl p-3.5">
-              <Avatar initials={s.member?.avatarInitials || '?'} color={s.member?.avatarColor || '#666'} size={32} />
-              <span className="flex-1 text-sm text-text">{s.member?.displayName}</span>
-              <span className="font-mono text-sm font-semibold text-text mr-2">{formatMoney(s.amount, expense.currency)}</span>
-              {s.settled ? (
-                <Pill label="✓ Réglé" variant="green" />
-              ) : (
-                <button
-                  onClick={() => settleMutation.mutate(s.memberId)}
-                  disabled={settleMutation.isPending}
-                  className="text-xs font-semibold text-text bg-surface3 ring-1 ring-white/[0.08] hover:bg-surface2 transition-colors px-2.5 py-1 rounded-full">
-                  Marquer réglé
+        <Card>
+          <div className="flex justify-between gap-4 text-sm">
+            <span className="text-text3">{t('expense_flow.date')}</span>
+            <span className="text-text">{format(new Date(expense.createdAt), 'dd MMM yyyy', { locale: dateLocale })}</span>
+          </div>
+          <Divider />
+          <div className="flex justify-between gap-4 text-sm">
+            <span className="text-text3">{t('expenses.paid_by')}</span>
+            <div className="space-y-1">
+              {payments.map(p => (
+                <div key={p.id} className="flex items-center gap-1.5">
+                  <Avatar initials={p.member?.avatarInitials || '?'} color={p.member?.avatarColor || '#666'} size={22} />
+                  <span className="text-text">{p.member?.displayName}</span>
+                  {payments.length > 1 && <span className="text-[11px] font-mono text-text3">({fmt(p.amount)})</span>}
+                </div>
+              ))}
+            </div>
+          </div>
+          <Divider />
+          <div className="flex justify-between items-center gap-4 text-sm">
+            <span className="text-text3">{t('expenses.total')}</span>
+            <span className="font-mono text-xl text-text">{fmt(expense.totalAmount)}</span>
+          </div>
+          {mySplit && (
+            <>
+              <Divider />
+              <div className="flex justify-between items-center gap-4 text-sm">
+                <span className="text-text3">{t('expenses.my_share')}</span>
+                <span className="font-mono text-base text-accent2">{fmt(mySplit.amount)}{mySplit.settled ? `  ${t('expenses.settled')}` : ''}</span>
+              </div>
+            </>
+          )}
+        </Card>
+
+        <SectionLabel label={t('expenses.note')} />
+        <Card>
+          {editingNote ? (
+            <>
+              <textarea autoFocus rows={4} value={noteText} onChange={e => setNoteText(e.target.value)}
+                placeholder={t('expense_flow.note_ph')} aria-label={t('expenses.note')}
+                className="w-full bg-surface2 rounded-xl p-3 text-sm text-text placeholder-text3 outline-none resize-none" />
+              <div className="flex justify-end gap-2 mt-2">
+                <button onClick={() => setEditingNote(false)} className={pill}>{t('common.cancel')}</button>
+                <button onClick={() => noteMutation.mutate(noteText)} disabled={noteMutation.isPending}
+                  className="bg-primary text-onPrimary px-4 min-h-[40px] rounded-full text-xs font-semibold hover:bg-white transition-colors">
+                  {noteMutation.isPending ? '…' : t('expense_flow.save_short')}
                 </button>
-              )}
-            </div>
-          ))}
-        </div>
+              </div>
+            </>
+          ) : (
+            <button onClick={() => setEditingNote(true)} className={`w-full text-left text-sm whitespace-pre-line ${expense.note ? 'text-text' : 'text-text3'}`}>
+              {expense.note || t('expenses.note_placeholder')}
+            </button>
+          )}
+        </Card>
 
-        {/* Articles OCR avec assignation */}
-        {expense.items && expense.items.length > 0 && (
+        {items.length > 0 && (
           <>
-            <p className="text-[13px] font-medium text-text3 mb-2">Articles scannés</p>
-            <div className="space-y-2 mb-5">
-              {expense.items.map((it: any) => {
-                const assigned: any[] = it.assignedTo || []
-                return (
-                  <div key={it.id} className="bg-surface rounded-2xl p-3.5">
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm text-text">{it.name}</span>
-                      <span className="font-mono text-sm text-text">{formatMoney(it.price, expense.currency)}</span>
+            <SectionLabel label={t('expenses.items')} />
+            <Card>
+              {items.map((item, i) => (
+                <Fragment key={item.id}>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm text-text truncate">{item.name}</p>
+                      {item.assignedTo?.length > 0 && (
+                        <p className="text-[11px] text-text3">{item.assignedTo.map((a: any) => a.member?.displayName).join(', ')}</p>
+                      )}
                     </div>
-                    {assigned.length > 0 ? (
-                      <div className="flex flex-wrap gap-1 mt-2">
-                        {assigned.map((a: any) => (
-                          <span key={a.memberId || a.id} className="text-[10px] bg-accent/10 text-accent2 border border-accent/20 px-2 py-0.5 rounded-full">
-                            {a.member?.displayName || a.displayName || '?'}
-                          </span>
-                        ))}
-                      </div>
-                    ) : (
-                      <p className="text-[11px] text-amber mt-1.5">⚠ Non assigné</p>
-                    )}
+                    <span className="font-mono text-sm text-text shrink-0">{fmt(item.price)}</span>
                   </div>
-                )
-              })}
-            </div>
+                  {i < items.length - 1 && <Divider />}
+                </Fragment>
+              ))}
+            </Card>
           </>
         )}
 
-        {/* Actions */}
-        <div className="space-y-2.5">
-          <Button
-            label={isIncomplete ? '✏️ Compléter la dépense' : '✏️ Modifier la dépense'}
-            onClick={() => router.push(`/expense/add?groupId=${expense.groupId}&expenseId=${expense.id}&edit=true`)}
-          />
-          <Button label="Dupliquer cette dépense" variant="ghost" onClick={() => duplicateMutation.mutate()} loading={duplicateMutation.isPending} />
-          <Button label="Supprimer" variant="danger"
-            onClick={() => { if (confirm('Supprimer cette dépense ?')) deleteMutation.mutate() }}
-            loading={deleteMutation.isPending} />
+        <SectionLabel label={t('expenses.distribution')} />
+        <Card>
+          {splits.map((split, i) => (
+            <Fragment key={split.id}>
+              <div className="flex items-center gap-3">
+                <Avatar initials={split.member?.avatarInitials || '?'} color={split.member?.avatarColor || '#666'} size={28} />
+                <span className="flex-1 min-w-0 truncate text-sm text-text">{split.member?.displayName}</span>
+                <span className="text-right">
+                  <span className={`block font-mono text-sm ${split.settled ? 'text-green' : 'text-text'}`}>{fmt(split.amount)}</span>
+                  {split.settled && <span className="block text-[11px] text-green">{t('expenses.settled')}</span>}
+                </span>
+              </div>
+              {i < splits.length - 1 && <Divider />}
+            </Fragment>
+          ))}
+        </Card>
+
+        <div className="space-y-2 mt-3">
+          <Button label={t('expenses.duplicate')} variant="ghost" onClick={confirmDuplicate} loading={duplicateMutation.isPending} />
+          <Button label={t('expense_flow.delete_btn')} variant="danger" onClick={confirmDelete} loading={deleteMutation.isPending} />
         </div>
       </div>
     </div>

@@ -14,13 +14,14 @@
 //   - le preview utilise les vrais champs renvoyés par l'API
 //     (groupName / groupEmoji / guestMembers)
 
-import { useState, Suspense } from 'react'
+import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQueryClient } from '@tanstack/react-query'
 import { groupsApi } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
 import { Button, Input, Notice, Avatar } from '@/components/ui'
 import { useT } from '@/store/langStore'
+import { Alert } from '@/components/AlertHost'
 
 type GuestMember = {
   id: string
@@ -44,16 +45,15 @@ function JoinGroupInner() {
   const [claimMemberId, setClaimMemberId] = useState<string | null>(null)
   const [displayName, setDisplayName] = useState(user?.username || '')
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState('')
 
   // Le code est un identifiant : on retire juste les espaces (copier-coller),
   // sans toucher à la casse — le backend compare sans tenir compte de la casse.
   const cleanCode = code.replace(/\s+/g, '')
 
-  async function handlePreview(e: React.FormEvent) {
-    e.preventDefault()
-    if (!cleanCode) { setError(t('groups.code_missing_msg')); return }
-    setLoading(true); setError('')
+  async function handlePreview(e?: React.FormEvent) {
+    e?.preventDefault()
+    if (!cleanCode) { Alert.alert(t('groups.code_missing_title'), t('groups.code_missing_msg')); return }
+    setLoading(true)
     try {
       const data = await groupsApi.joinPreview(cleanCode)
       setPreview({ groupName: data.groupName, groupEmoji: data.groupEmoji })
@@ -62,33 +62,37 @@ function JoinGroupInner() {
       setStep(guests.length > 0 ? 'claim' : 'name')
     } catch (e: any) {
       const msg = e?.response?.data?.error
-      setError(!msg || msg === 'Invalid invite code' ? t('groups.code_invalid_web') : msg)
+      if (msg === 'Invalid invite code') Alert.alert(t('groups.invalid_code_title'), t('groups.invalid_code_msg'))
+      else Alert.alert(t('common.error'), msg || t('groups.fetch_group_error'))
     } finally { setLoading(false) }
   }
+
+  // Code reçu par lien d'invitation → on vérifie tout de suite
+  useEffect(() => { if (cleanCode) handlePreview() }, [])
 
   async function handleJoin() {
     const claimed = claimMemberId ? guestMembers.find(m => m.id === claimMemberId) : null
     const name = claimed ? claimed.displayName : displayName.trim()
-    if (!name) { setError(t('groups.name_missing_msg')); return }
+    if (!name) { Alert.alert(t('groups.name_missing_title'), t('groups.name_missing_msg')); return }
 
-    setLoading(true); setError('')
+    setLoading(true)
     try {
       const data = await groupsApi.join(cleanCode, name, claimMemberId || undefined)
       qc.invalidateQueries({ queryKey: ['groups'] })
       router.replace(`/group/${data.group.id}`)
     } catch (e: any) {
       const msg = e?.response?.data?.error
-      if (msg === 'Already a member') setError(t('groups.already_member_msg'))
-      else if (msg === 'Invalid invite code') setError(t('groups.code_invalid_web'))
-      else setError(msg || t('groups.join_error_web'))
+      if (msg === 'Already a member') Alert.alert(t('groups.already_member_title'), t('groups.already_member_msg'))
+      else if (msg === 'Invalid invite code') Alert.alert(t('groups.invalid_code_title'), t('groups.invalid_code_msg'))
+      else Alert.alert(t('common.error'), msg || t('groups.join_error'))
     } finally { setLoading(false) }
   }
 
   const goBack = step === 'code'
     ? () => router.back()
     : step === 'claim'
-      ? () => { setStep('code'); setError('') }
-      : () => { setStep(guestMembers.length > 0 ? 'claim' : 'code'); setError('') }
+      ? () => { setStep('code') }
+      : () => { setStep(guestMembers.length > 0 ? 'claim' : 'code') }
 
   return (
     <div className="min-h-screen px-5 max-w-sm mx-auto pt-[max(env(safe-area-inset-top),24px)] pb-[max(env(safe-area-inset-bottom),24px)]">
@@ -112,7 +116,7 @@ function JoinGroupInner() {
             label={t('groups.invite_code')}
             placeholder={t('groups.code_ph')}
             value={code}
-            onChange={v => { setCode(v); setError('') }}
+            onChange={v => { setCode(v) }}
             autoFocus
             mono
             autoCapitalize="none"
@@ -120,7 +124,6 @@ function JoinGroupInner() {
             spellCheck={false}
             autoComplete="off"
           />
-          {error && <p className="text-red text-[13px] mb-2">{error}</p>}
           <Button label={t('common.continue')} type="submit" loading={loading} />
         </form>
       )}
@@ -154,7 +157,6 @@ function JoinGroupInner() {
           </div>
 
           {claimMemberId && <Notice variant="green" text={t('groups.claim_link_notice')} />}
-          {error && <p className="text-red text-[13px] mb-2">{error}</p>}
 
           <Button
             label={claimMemberId
@@ -167,7 +169,7 @@ function JoinGroupInner() {
 
           <button
             type="button"
-            onClick={() => { setClaimMemberId(null); setError(''); setStep('name') }}
+            onClick={() => { setClaimMemberId(null); setStep('name') }}
             className="w-full text-[13px] font-medium text-accent2 py-4 min-h-[48px]"
           >
             {t('groups.none_of_these')}
@@ -184,12 +186,11 @@ function JoinGroupInner() {
             label={t('groups.first_name')}
             placeholder={t('groups.first_name_ph')}
             value={displayName}
-            onChange={v => { setDisplayName(v); setError('') }}
+            onChange={v => { setDisplayName(v) }}
             autoFocus
             autoCapitalize="words"
           />
           <Notice variant="accent" text={t('groups.name_hint')} />
-          {error && <p className="text-red text-[13px] mb-2">{error}</p>}
           <Button label={t('groups.join_group_btn')} onClick={handleJoin} loading={loading} disabled={!displayName.trim()} />
         </div>
       )}

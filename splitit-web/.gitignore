@@ -1,2 +1,8 @@
 .env
 .env.example
+
+# Produits par la compilation
+.next/
+node_modules/
+next-env.d.ts
+*.tsbuildinfo

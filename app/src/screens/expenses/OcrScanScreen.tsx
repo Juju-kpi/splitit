@@ -26,16 +26,19 @@ interface LocalItem extends OcrItem {
 
 interface Props {
   members: GroupMember[];
+  /** Articles deja scannes : en revenant de « Qui a paye ? », rien n'est perdu. */
+  initialItems?: LocalItem[];
+  initialImageUrl?: string;
   onComplete: (items: LocalItem[], imageUrl?: string) => void;
 }
 
-export default function OcrScanScreen({ members, onComplete }: Props) {
+export default function OcrScanScreen({ members, initialItems = [], initialImageUrl, onComplete }: Props) {
   const fmt = useFormatMoney();
   const t = useT();
-  const [phase, setPhase] = useState<'pick' | 'scanning' | 'review'>('pick');
+  const [phase, setPhase] = useState<'pick' | 'scanning' | 'review'>(initialItems.length > 0 ? 'review' : 'pick');
   const [scanStatus, setScanStatus] = useState(t('expense_flow.initializing'));
-  const [items, setItems] = useState<LocalItem[]>([]);
-  const [imageUrl, setImageUrl] = useState<string | undefined>();
+  const [items, setItems] = useState<LocalItem[]>(initialItems);
+  const [imageUrl, setImageUrl] = useState<string | undefined>(initialImageUrl);
   const [activeMember, setActiveMember] = useState<string>(members[0]?.id || '');
   const [corrections, setCorrections] = useState<LocalItem[]>([]);
 

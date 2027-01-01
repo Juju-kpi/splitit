@@ -15,7 +15,8 @@ import { groupsApi, expensesApi, settlementsApi } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
 import { ChevronLeft, FileText } from 'lucide-react'
 import { Avatar, Pill, SectionLabel, Card, FullScreenSpinner } from '@/components/ui'
-import { formatMoney, useT } from '@/store/langStore'
+import { useCurrency, useFormatMoney, useLangStore, useT } from '@/store/langStore'
+import { Alert } from '@/components/AlertHost'
 import { Balance, Settlement } from '@/types'
 
 type LogLine = {
@@ -34,6 +35,10 @@ function SettlementsInner() {
   const qc = useQueryClient()
   const user = useAuthStore(s => s.user)
   const t = useT()
+  const locale = useLangStore(s => s.locale)
+  const fmt = useFormatMoney()
+  const currency = useCurrency()
+  const failed = (e: any) => Alert.alert(t('common.error'), e?.response?.data?.error || t('common.error'))
   const [expandedBalance, setExpandedBalance] = useState<string | null>(null)
   const [showLog, setShowLog] = useState(false)
   const [showCalc, setShowCalc] = useState(false)
@@ -56,28 +61,31 @@ function SettlementsInner() {
   const settleMutation = useMutation({
     mutationFn: ({ expenseId, memberId, undo }: { expenseId: string; memberId: string; undo?: boolean }) =>
       expensesApi.settle(expenseId, memberId, undo),
-    onSuccess: refresh,
+    onSuccess: () => { refresh(); Alert.alert(t('balances.settled_title'), t('balances.settled_saved')) },
+    onError: failed,
   })
   const createSettlement = useMutation({
     mutationFn: (payload: {
       groupId: string; fromMemberId: string; toMemberId: string
       amount: number; currency?: string; method?: string; note?: string
     }) => settlementsApi.create(payload),
-    onSuccess: () => { setSettleFor(null); refresh() },
+    onSuccess: () => { setSettleFor(null); refresh(); Alert.alert(t('balances.settled_title'), t('settlements.saved')) },
+    onError: failed,
   })
   const confirmSettlement = useMutation({
     mutationFn: ({ sid, undo }: { sid: string; undo?: boolean }) => settlementsApi.confirm(sid, undo),
     onSuccess: refresh,
+    onError: failed,
   })
   const cancelSettlement = useMutation({
     mutationFn: ({ sid, undo }: { sid: string; undo?: boolean }) => settlementsApi.cancel(sid, undo),
     onSuccess: refresh,
+    onError: failed,
   })
 
   if (isLoading || !group) return <FullScreenSpinner />
 
   const myMember = group.members.find((m: any) => m.userId === user?.id)
-  const currency = group.expenses?.[0]?.currency || 'EUR'
 
   // Log par dépense : le détail dépliable sous chaque solde.
   const reimbursementLog: LogLine[] = []
@@ -97,10 +105,12 @@ function SettlementsInner() {
       })
     })
   })
-  const netLog: Record<string, { lines: LogLine[] }> = {}
+  const netLog: Record<string, { fromId: string; toId: string; total: number; settled: number; lines: LogLine[] }> = {}
   reimbursementLog.forEach(line => {
     const key = `${line.debtorId}→${line.creditorId}`
-    if (!netLog[key]) netLog[key] = { lines: [] }
+    if (!netLog[key]) netLog[key] = { fromId: line.debtorId, toId: line.creditorId, total: 0, settled: 0, lines: [] }
+    netLog[key].total += line.amount
+    if (line.settled) netLog[key].settled += line.amount
     netLog[key].lines.push(line)
   })
 
@@ -134,7 +144,7 @@ function SettlementsInner() {
     <div className="min-h-screen pb-12">
       <div className="px-5 pt-[max(env(safe-area-inset-top),28px)] pb-4 sticky top-0 z-20 glass">
         <div className="flex items-center gap-3">
-          <button onClick={() => router.push(`/group/${id}`)} aria-label="Retour au groupe"
+          <button onClick={() => router.push(`/group/${id}`)} aria-label={t('common.back')}
             className="w-10 h-10 rounded-full bg-surface2 flex items-center justify-center text-text2 hover:bg-surface3 transition-colors shrink-0">
             <ChevronLeft size={18} strokeWidth={1.75} />
           </button>
@@ -147,7 +157,7 @@ function SettlementsInner() {
         </div>
       </div>
 
-      <div className="px-5">
+      <div className="px-5 pt-4">
       {/* L'ecran porte deja le titre : la section n'en remet pas un second. */}
       {(group.balances?.length > 0 || settlements.length > 0) && (
         <>
@@ -161,7 +171,7 @@ function SettlementsInner() {
               <p className="text-sm text-text2 text-center py-3">{t('settlements.all_settled')}</p>
             ) : (
             <>
-            <p className="text-[11px] text-text3 mb-3">Montants nets simplifiés — clique pour ouvrir</p>
+            <p className="text-[11px] text-text3 mb-3">{t('balances.hint')}</p>
             <div className="space-y-1">
               {group.balances.map((b: Balance, i: number) => {
                 const isMe = b.fromMember?.userId === user?.id || b.toMember?.userId === user?.id
@@ -179,13 +189,13 @@ function SettlementsInner() {
                         <Avatar initials={b.fromMember?.avatarInitials ?? '?'} color={b.fromMember?.avatarColor ?? '#C9CEDA'} size={28} />
                         <div className="text-left">
                           <p className={`text-sm font-medium ${isMe ? 'text-accent2' : 'text-text'}`}>
-                            {b.fromMember?.displayName}{isMeDebtor ? ' (moi)' : ''}
+                            {b.fromMember?.displayName}{isMeDebtor ? ` (${t('groups.me')})` : ''}
                           </p>
-                          <p className="text-[11px] text-text3">doit rembourser → {b.toMember?.displayName}</p>
+                          <p className="text-[11px] text-text3">{t('balances.owes')} → {b.toMember?.displayName}</p>
                         </div>
                       </div>
                       <span className={`font-mono font-semibold text-sm ${isMe ? 'text-accent2' : 'text-amber'}`}>
-                        {formatMoney(b.amount, currency)}
+                        {fmt(b.amount)}
                       </span>
                     </button>
 
@@ -197,7 +207,7 @@ function SettlementsInner() {
                               {line.settled ? '✓ ' : '• '}{line.expenseDesc}
                             </span>
                             <span className={`font-mono ${line.settled ? 'text-green-400' : 'text-text2'}`}>
-                              {formatMoney(line.amount, currency)}
+                              {fmt(line.amount)}
                             </span>
                           </div>
                         ))}
@@ -219,7 +229,7 @@ function SettlementsInner() {
                             <>
                               {pending.map(s => {
                                 const mine = needsMyNod(s)
-                                const amount = formatMoney(s.amount, s.currency || currency)
+                                const amount = fmt(s.amount)
                                 const iAmPayer = s.fromMemberId === myMember?.id
                                 return (
                                   <div key={s.id} className="mt-2 rounded-lg border border-amber/25 bg-amber/5 p-2.5">
@@ -234,8 +244,10 @@ function SettlementsInner() {
                                       {mine && (
                                         <button
                                           onClick={() => {
-                                            if (!confirm(t('settlements.confirm_q', { amount }))) return
-                                            confirmSettlement.mutate({ sid: s.id })
+                                            Alert.alert(t('settlements.modal_title'), t('settlements.confirm_q', { amount }), [
+{ text: t('common.cancel'), style: 'cancel' },
+{ text: t('common.confirm'), onPress: () => confirmSettlement.mutate({ sid: s.id }) },
+])
                                           }}
                                           disabled={confirmSettlement.isPending}
                                           className="flex-1 text-xs font-semibold rounded-lg min-h-[40px] bg-accent/15 border border-accent/30 text-accent2"
@@ -245,8 +257,10 @@ function SettlementsInner() {
                                       )}
                                       <button
                                         onClick={() => {
-                                          if (!confirm(t('settlements.cancel_q'))) return
-                                          cancelSettlement.mutate({ sid: s.id })
+                                          Alert.alert(t('settlements.cancel_btn'), t('settlements.cancel_q'), [
+{ text: t('common.cancel'), style: 'cancel' },
+{ text: t('common.confirm'), onPress: () => cancelSettlement.mutate({ sid: s.id }) },
+])
                                         }}
                                         disabled={cancelSettlement.isPending}
                                         className="flex-1 text-xs font-semibold rounded-lg min-h-[40px] bg-surface3 border border-border text-text3"
@@ -273,8 +287,8 @@ function SettlementsInner() {
                                 {pending.length > 0
                                   ? t('settlements.record')
                                   : isMeDebtor
-                                    ? t('settlements.i_paid', { amount: formatMoney(b.amount, currency) })
-                                    : t('settlements.i_received', { amount: formatMoney(b.amount, currency) })}
+                                    ? t('settlements.i_paid', { amount: fmt(b.amount) })
+                                    : t('settlements.i_received', { amount: fmt(b.amount) })}
                               </button>
                             </>
                           )
@@ -309,8 +323,8 @@ function SettlementsInner() {
         <div className="absolute inset-0 bg-black/70" onClick={() => setShowLog(false)} />
         <div className="relative w-full max-w-sm bg-surface border border-border rounded-t-3xl sm:rounded-3xl p-6 pb-[max(env(safe-area-inset-bottom),24px)] max-h-[80vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-text">Détail des remboursements</h2>
-            <button onClick={() => setShowLog(false)} className="bg-surface2 border border-border px-3 py-1.5 rounded-full text-xs text-text2">Fermer</button>
+            <h2 className="text-base font-bold text-text">📋 {t('balances.detail_title')}</h2>
+            <button onClick={() => setShowLog(false)} className="bg-surface2 border border-border px-3 py-1.5 rounded-full text-xs text-text2">{t('common.close')}</button>
           </div>
 
           {/* Historique des remboursements enregistrés — y compris annulés,
@@ -338,21 +352,24 @@ function SettlementsInner() {
                       {memberName(s.fromMemberId)} → {memberName(s.toMemberId)}
                     </span>
                     <span className={`font-mono text-xs ${cancelled ? 'text-text3' : 'text-text'}`}>
-                      {formatMoney(s.amount, s.currency || currency)}
+                      {fmt(s.amount)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2 mt-1">
                     <span className={`text-[11px] ${
                       cancelled ? 'text-text3' : s.confirmed ? 'text-green' : 'text-amber'
                     }`}>
-                      {status} · {new Date(s.createdAt).toLocaleDateString('fr-FR')}
+                      {status} · {new Date(s.createdAt).toLocaleDateString(locale)}
                       {s.method ? ` · ${s.method}` : ''}
                     </span>
                     {isParty && (
                       <button
                         onClick={() => {
-                          if (!cancelled && !confirm(t('settlements.cancel_q'))) return
-                          cancelSettlement.mutate({ sid: s.id, undo: cancelled })
+                          if (cancelled) { cancelSettlement.mutate({ sid: s.id, undo: true }); return }
+                          Alert.alert(t('settlements.cancel_btn'), t('settlements.cancel_q'), [
+{ text: t('common.cancel'), style: 'cancel' },
+{ text: t('common.confirm'), onPress: () => cancelSettlement.mutate({ sid: s.id }) },
+])
                         }}
                         disabled={cancelSettlement.isPending}
                         className="shrink-0 text-[11px] text-amber bg-amber/10 border border-amber/25 rounded-full px-2.5 min-h-[32px]"
@@ -381,7 +398,7 @@ function SettlementsInner() {
             const rows = group.netBreakdown
             if (!rows) return (
               <p className="text-xs text-text3 mb-5">
-                Le détail du calcul arrive avec la prochaine mise à jour du serveur.
+                {t('balances.none_calculated')}
               </p>
             )
             const total = Math.round(
@@ -391,7 +408,7 @@ function SettlementsInner() {
               Math.abs(value) < 0.005 ? null : (
                 <div className="flex justify-between text-[11px] py-0.5">
                   <span className="text-text3">{sign} {label}</span>
-                  <span className="font-mono text-text2">{formatMoney(value, currency)}</span>
+                  <span className="font-mono text-text2">{fmt(value)}</span>
                 </div>
               )
             return (
@@ -420,7 +437,7 @@ function SettlementsInner() {
                           <span className={`font-mono font-semibold ${
                             r.net > 0.005 ? 'text-green' : r.net < -0.005 ? 'text-amber' : 'text-text3'
                           }`}>
-                            {r.net > 0 ? '+' : ''}{formatMoney(r.net, currency)}
+                            {r.net > 0 ? '+' : ''}{fmt(r.net)}
                           </span>
                         </div>
                       </div>
@@ -432,13 +449,13 @@ function SettlementsInner() {
                 <div className="flex justify-between items-center text-xs mt-3 px-1">
                   <span className="text-text2 font-semibold">{t('settlements.calc_total')}</span>
                   <span className={`font-mono font-bold ${Math.abs(total) < 0.005 ? 'text-green' : 'text-amber'}`}>
-                    {formatMoney(total, currency)}
+                    {fmt(total)}
                   </span>
                 </div>
                 <p className={`text-[11px] mt-1.5 leading-relaxed ${Math.abs(total) < 0.005 ? 'text-green' : 'text-amber'}`}>
                   {Math.abs(total) < 0.005
                     ? t('settlements.calc_total_ok')
-                    : t('settlements.calc_total_bad', { amount: formatMoney(total, currency) })}
+                    : t('settlements.calc_total_bad', { amount: fmt(total) })}
                 </p>
                 <p className="text-[11px] text-text3 mt-3 leading-relaxed">
                   {t('settlements.calc_explain')}
@@ -448,11 +465,21 @@ function SettlementsInner() {
           })()}
 
           <p className="text-[11px] uppercase tracking-wide text-text3 font-semibold mb-2">
-            Par dépense
+            {t('balances.detail_title')}
           </p>
           <div className="space-y-4">
+            {Object.keys(netLog).length === 0 && <p className="text-sm text-text3 text-center py-6">{t('balances.none_calculated')}</p>}
             {Object.entries(netLog).map(([key, entry]) => (
-              <div key={key}>
+              <div key={key} className={`rounded-xl p-3 ${entry.fromId === myMember?.id || entry.toId === myMember?.id ? 'bg-accent/5' : 'bg-surface2/60'}`}>
+                <div className="flex items-start justify-between gap-3 mb-1.5">
+                  <span className="text-xs font-semibold text-text">{memberName(entry.fromId)} → {memberName(entry.toId)}</span>
+                  <span className="text-right">
+                    <span className={`block text-xs font-mono ${entry.total - entry.settled < 0.01 ? 'text-green' : 'text-amber'}`}>
+                      {entry.total - entry.settled < 0.01 ? t('balances.settled_title') : t('balances.remaining', { amount: fmt(entry.total - entry.settled) })}
+                    </span>
+                    {entry.settled > 0 && <span className="block text-[11px] text-text3">{t('balances.amount_settled', { amount: fmt(entry.settled) })}</span>}
+                  </span>
+                </div>
                 {entry.lines.map((line, li) => {
                   // Une fois les deux d'accord, la ligne quitte les soldes :
                   // c'est ici que l'on peut revenir sur un clic malheureux.
@@ -464,15 +491,17 @@ function SettlementsInner() {
                       {line.settled ? '✓ ' : '• '}{line.expenseDesc}
                     </span>
                     <span className={`font-mono ${line.settled ? 'text-green-400' : 'text-text'}`}>
-                      {formatMoney(line.amount, currency)}
+                      {fmt(line.amount)}
                     </span>
                     {canUndo && (
                       <button
                         onClick={() => {
-                          if (!confirm('Annuler ce remboursement ? La dette redeviendra due.')) return
-                          settleMutation.mutate({ expenseId: line.expenseId, memberId: line.debtorId, undo: true })
+                          Alert.alert(t('balances.undo_confirm'), t('balances.undo_warning'), [
+{ text: t('common.cancel'), style: 'cancel' },
+{ text: t('common.confirm'), onPress: () => settleMutation.mutate({ expenseId: line.expenseId, memberId: line.debtorId, undo: true }) },
+])
                         }}
-                        title="Annuler ce remboursement"
+                        aria-label={t('balances.undo_confirm')}
                         className="ml-2 shrink-0 text-[11px] text-amber bg-amber/10 border border-amber/25 rounded-full px-2 min-h-[32px]"
                       >
                         ↩
@@ -508,7 +537,7 @@ function SettlementsInner() {
             <div className="flex items-center justify-between mb-1">
               <h2 className="text-base font-bold text-text">{t('settlements.modal_title')}</h2>
               <button onClick={() => setSettleFor(null)} className="bg-surface2 border border-border px-3 py-1.5 rounded-full text-xs text-text2">
-                Fermer
+                {t('common.close')}
               </button>
             </div>
             <p className="text-xs text-text3 mb-4">
@@ -531,8 +560,8 @@ function SettlementsInner() {
               {!valid
                 ? t('settlements.amount_invalid')
                 : over
-                  ? t('settlements.amount_over', { amount: formatMoney(b.amount, currency) })
-                  : t('settlements.amount_hint', { amount: formatMoney(b.amount, currency) })}
+                  ? t('settlements.amount_over', { amount: fmt(b.amount) })
+                  : t('settlements.amount_hint', { amount: fmt(b.amount) })}
             </p>
 
             <label className="block text-[11px] uppercase tracking-wide text-text3 font-semibold mt-4 mb-1.5">
@@ -588,11 +617,6 @@ function SettlementsInner() {
             >
               {createSettlement.isPending ? '…' : t('settlements.submit')}
             </button>
-            {createSettlement.isError && (
-              <p className="text-[11px] text-amber mt-2 text-center">
-                {(createSettlement.error as any)?.response?.data?.error || 'Erreur'}
-              </p>
-            )}
           </div>
         </div>
       )
