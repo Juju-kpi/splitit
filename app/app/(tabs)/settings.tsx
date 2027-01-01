@@ -100,7 +100,6 @@ async function registerForPushNotifications(): Promise<string | null> {
     }
 
     const tokenResult = await Notifications.getExpoPushTokenAsync({ projectId });
-    console.log('[Push] Token obtenu:', tokenResult.data.slice(0, 20) + '…');
     return tokenResult.data;
   } catch (e) {
     console.error('[Push] getExpoPushTokenAsync failed:', e);

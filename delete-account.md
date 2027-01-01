@@ -31,6 +31,8 @@ Lors de la suppression de votre compte, les données suivantes sont **définitiv
 
 - Votre profil (email, nom d'utilisateur, mot de passe)
 - Toutes vos sessions actives
+- Vos photos de tickets
+- Vos corrections de tickets
 
 ## Données conservées
 

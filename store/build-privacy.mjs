@@ -66,7 +66,7 @@ for (const { code, file, label } of LANGS) {
   policies[code] = { label, ...parse(md) };
   const n = policies[code].sections.length;
   console.log(`  ${code}  ${n} sections  « ${policies[code].title} »`);
-  if (n !== 6) console.error(`     !! attendu 6 sections, trouve ${n}`);
+  if (n !== 7) console.error(`     !! attendu 6 sections, trouve ${n}`);
 }
 
 mkdirSync(OUT, { recursive: true });

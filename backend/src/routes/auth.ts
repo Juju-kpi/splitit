@@ -233,6 +233,9 @@ router.delete('/account', authenticate, async (req: AuthRequest, res: Response) 
     data: { receiptImageUrl: null },
   });
 
+  // Ses corrections de tickets, reconnues a l'empreinte du compte.
+  await prisma.ocrCorrection.deleteMany({ where: { deviceId: hashToken(`ocr:${user.id}`) } });
+
   // 1. Détacher les GroupMember du user sans les supprimer
   //    → les dépenses passées restent lisibles pour les co-membres
   await prisma.groupMember.updateMany({
