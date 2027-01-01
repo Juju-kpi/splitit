@@ -174,7 +174,7 @@ export default function OcrScanScreen({ members, initialItems = [], initialImage
   const totalAll = items.reduce((s, i) => s + i.price, 0);
 
   return (
-    <ScrollView style={styles.reviewContainer} contentContainerStyle={{ paddingBottom: 40 }}>
+    <ScrollView style={styles.reviewContainer} contentContainerStyle={{ paddingHorizontal: spacing.xl, paddingTop: 16, paddingBottom: 40 }}>
       {/* Member selector */}
       <Text style={styles.sectionLabel}>{t('expense_flow.tick_for')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ marginBottom: 12 }}>
