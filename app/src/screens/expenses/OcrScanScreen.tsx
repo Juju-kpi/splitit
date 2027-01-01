@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   otherAvatars: { flexDirection: 'row', alignItems: 'center', gap: 3, marginLeft: 2 },
   otherAvatar: { opacity: 0.85 },
   otherMore: { fontFamily: fonts.medium, fontSize: 11, color: colors.text3, marginLeft: 2 },
-  checkmark: { color: colors.white, fontFamily: fonts.semibold, fontSize: 13, },
+  checkmark: { color: colors.onPrimary, fontFamily: fonts.semibold, fontSize: 13, },
   itemInfo: { flex: 1 },
   itemNameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   itemName: { fontFamily: fonts.medium, fontSize: 13, color: colors.text, },

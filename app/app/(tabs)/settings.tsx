@@ -147,6 +147,8 @@ export default function SettingsScreen() {
   const logout = useAuthStore(s => s.logout);
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  // Android dessine les fenetres sous la barre d'etat (et l'encoche).
+  const modalTop = Platform.OS === 'android' ? { paddingTop: insets.top + 16 } : null;
   const qc = useQueryClient();
   const t = useT();
   const deleteKeyword = t('settings.delete_keyword').toLowerCase();
@@ -572,7 +574,7 @@ export default function SettingsScreen() {
         onRequestClose={() => setColorModalVisible(false)}
       >
         <View style={styles.modalScreen}>
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, modalTop]}>
             <Text style={styles.modalTitle}>{t('settings.profile_color')}</Text>
             <TouchableOpacity onPress={() => setColorModalVisible(false)} style={styles.modalClose}>
               <Text style={styles.modalCloseText}>{t('common.cancel')}</Text>
@@ -630,7 +632,7 @@ export default function SettingsScreen() {
         onRequestClose={() => setLangModalVisible(false)}
       >
         <View style={styles.modalScreen}>
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, modalTop]}>
             <Text style={styles.modalTitle}>{t('settings.language')}</Text>
             <TouchableOpacity onPress={() => setLangModalVisible(false)} style={styles.modalClose}>
               <Text style={styles.modalCloseText}>{t('common.cancel')}</Text>
@@ -673,7 +675,7 @@ export default function SettingsScreen() {
         onRequestClose={() => setCurrencyModalVisible(false)}
       >
         <View style={styles.modalScreen}>
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, modalTop]}>
             <Text style={styles.modalTitle}>{t('settings.currency')}</Text>
             <TouchableOpacity onPress={() => setCurrencyModalVisible(false)} style={styles.modalClose}>
               <Text style={styles.modalCloseText}>{t('common.cancel')}</Text>
@@ -720,7 +722,7 @@ export default function SettingsScreen() {
           style={styles.modalScreen}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, modalTop]}>
             <Text style={[styles.modalTitle, { color: colors.red }]}>{t('settings.delete_account')}</Text>
             <TouchableOpacity onPress={() => setDeleteModalVisible(false)} style={styles.modalClose}>
               <Text style={styles.modalCloseText}>{t('common.cancel')}</Text>

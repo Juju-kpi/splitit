@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 14, ...shadows.accent,
   },
-  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, color: colors.accent },
+  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, color: colors.text },
   logo: { fontFamily: fonts.semibold, fontSize: 34, letterSpacing: -0.9, color: colors.text },
   tagline: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3, marginTop: 6, },
   formCard: {

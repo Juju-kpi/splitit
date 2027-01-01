@@ -156,7 +156,7 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     ...shadows.accent,
   },
-  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, color: colors.accent },
+  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, color: colors.text },
   logo: { fontFamily: fonts.semibold, fontSize: 36, letterSpacing: -0.9, color: colors.text },
   tagline: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3, marginTop: 6, letterSpacing: 0.2 },
 
@@ -186,7 +186,7 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkmark: { color: colors.white, fontFamily: fonts.semibold, fontSize: 12, },
+  checkmark: { color: colors.onPrimary, fontFamily: fonts.semibold, fontSize: 12, },
   rememberText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2, },
   forgotText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent2, minHeight: 44, textAlignVertical: 'center', lineHeight: 44 },
 

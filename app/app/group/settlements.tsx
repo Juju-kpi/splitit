@@ -9,7 +9,7 @@
 
 import React, { useState } from 'react';
 import {
-  View, Text, ScrollView, StyleSheet, TouchableOpacity, Modal, TextInput, Alert,
+  View, Text, ScrollView, StyleSheet, TouchableOpacity, Modal, TextInput, Alert, Platform,
 } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -40,6 +40,8 @@ export default function SettlementsScreen() {
   const qc = useQueryClient();
   const user = useAuthStore(s => s.user);
   const insets = useSafeAreaInsets();
+  // Android dessine les fenetres sous la barre d'etat (et l'encoche).
+  const modalTop = Platform.OS === 'android' ? { paddingTop: Math.max(insets.top + 16, 52) } : null;
   const fmt = useFormatMoney();
   const cur = useCurrency();
   const t = useT();
@@ -347,7 +349,7 @@ export default function SettlementsScreen() {
       {/* Log Modal */}
       <Modal visible={showLog} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowLog(false)}>
         <View style={styles.modalScreen}>
-          <View style={styles.modalHeader}>
+          <View style={[styles.modalHeader, modalTop]}>
             <Text style={styles.modalTitle}>📋 {t('balances.detail_title')}</Text>
             <TouchableOpacity onPress={() => setShowLog(false)} style={styles.modalClose}>
               <Text style={styles.modalCloseText}>{t('common.close')}</Text>
@@ -578,7 +580,7 @@ export default function SettlementsScreen() {
           ];
           return (
             <View style={styles.modalScreen}>
-              <View style={styles.modalHeader}>
+              <View style={[styles.modalHeader, modalTop]}>
                 <Text style={styles.modalTitle}>{t('settlements.modal_title')}</Text>
                 <TouchableOpacity onPress={() => setSettleFor(null)} style={styles.modalClose}>
                   <Text style={styles.modalCloseText}>{t('common.close')}</Text>
