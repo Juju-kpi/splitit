@@ -645,7 +645,7 @@ export default function SettingsScreen() {
                 activeOpacity={0.7}
               >
                 <Text style={styles.pickerFlag}>{lang.flag}</Text>
-                <Text style={[styles.pickerLabel, selectedLang === lang.code && { color: colors.accent2, fontWeight: '700' }]}>
+                <Text style={[styles.pickerLabel, selectedLang === lang.code && { color: colors.accent2, fontFamily: fonts.semibold }]}>
                   {lang.label}
                 </Text>
                 {selectedLang === lang.code && <Text style={styles.pickerCheck}>✓</Text>}
@@ -689,7 +689,7 @@ export default function SettingsScreen() {
                 activeOpacity={0.7}
               >
                 <Text style={styles.pickerSymbol}>{currency.symbol}</Text>
-                <Text style={[styles.pickerLabel, selectedCurrency === currency.code && { color: colors.accent2, fontWeight: '700' }]}>
+                <Text style={[styles.pickerLabel, selectedCurrency === currency.code && { color: colors.accent2, fontFamily: fonts.semibold }]}>
                   {t(`settings.currency_${currency.code.toLowerCase()}`)}
                 </Text>
                 {selectedCurrency === currency.code && <Text style={styles.pickerCheck}>✓</Text>}
@@ -734,7 +734,7 @@ export default function SettingsScreen() {
                   <Text style={styles.deleteWarningText}>{t('settings.delete_bullets')}</Text>
                 </View>
                 <Text style={styles.deleteConfirmLabel}>
-                  {t('settings.delete_type_before')} <Text style={{ color: colors.red, fontWeight: '700' }}>{t('settings.delete_keyword')}</Text> {t('settings.delete_type_after')}
+                  {t('settings.delete_type_before')} <Text style={{ color: colors.red, fontFamily: fonts.semibold }}>{t('settings.delete_keyword')}</Text> {t('settings.delete_type_after')}
                 </Text>
                 <TextInput
                   style={styles.deleteConfirmInput}
@@ -802,14 +802,14 @@ const styles = StyleSheet.create({
   profileCard: { marginTop: 16 },
   profileRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
   profileInfo: { flex: 1 },
-  profileName: { fontFamily: fonts.semibold, fontSize: 18, fontWeight: '700', color: colors.text, letterSpacing: -0.3 },
+  profileName: { fontFamily: fonts.semibold, fontSize: 18, color: colors.text, letterSpacing: -0.3 },
   profileEmail: { fontFamily: fonts.regular, fontSize: 12, color: colors.text3, marginTop: 3 },
   profileBadge: {
     marginTop: 8, alignSelf: 'flex-start',
     backgroundColor: colors.accentBg, borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
     paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.full,
   },
-  profileBadgeText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.accent2, fontWeight: '700' },
+  profileBadgeText: { fontFamily: fonts.semibold, fontSize: 11, color: colors.accent2, },
   editColorBadge: {
     position: 'absolute', bottom: -2, right: -2,
     width: 22, height: 22, borderRadius: 11,
@@ -819,13 +819,13 @@ const styles = StyleSheet.create({
   editColorBadgeText: { fontFamily: fonts.regular, fontSize: 11 },
 
   ocrHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 },
-  ocrTitle: { fontFamily: fonts.semibold, fontSize: 14, fontWeight: '700', color: colors.text },
+  ocrTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.text },
   ocrAccuracyBadge: { paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full },
-  ocrAccuracyText: { fontFamily: fonts.semibold, fontSize: 12, fontWeight: '700' },
+  ocrAccuracyText: { fontFamily: fonts.semibold, fontSize: 12, },
   ocrStatsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', marginBottom: 16 },
   ocrStat: { flex: 1, alignItems: 'center' },
-  ocrStatNum: { fontSize: 26, fontWeight: '300', fontFamily: fonts.mono },
-  ocrStatLabel: { fontFamily: fonts.semibold, fontSize: 10, color: colors.text3, marginTop: 3, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.8 },
+  ocrStatNum: { fontSize: 26, fontFamily: fonts.mono },
+  ocrStatLabel: { fontFamily: fonts.semibold, fontSize: 10, color: colors.text3, marginTop: 3, textTransform: 'uppercase', letterSpacing: 0.8 },
   ocrStatDivider: { width: 0.5, height: 40, backgroundColor: colors.glassBorder },
   progBarTrack: { height: 4, backgroundColor: colors.surface2, borderRadius: 2, overflow: 'hidden', marginBottom: 8 },
   progBarFill: { height: '100%', borderRadius: 2, backgroundColor: colors.primary },
@@ -841,9 +841,9 @@ const styles = StyleSheet.create({
   },
   settingIconWrapDanger: { backgroundColor: 'rgba(236,93,98,0.12)' },
   settingIcon: { fontFamily: fonts.regular, fontSize: 15 },
-  settingLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 14, fontWeight: '500', color: colors.text },
-  settingValue: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, fontWeight: '500' },
-  settingArrow: { fontFamily: fonts.regular, fontSize: 18, color: colors.text3, fontWeight: '300' },
+  settingLabel: { flex: 1, fontFamily: fonts.medium, fontSize: 14, color: colors.text },
+  settingValue: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, },
+  settingArrow: { fontFamily: fonts.regular, fontSize: 18, color: colors.text3, },
   rowSeparator: { height: 0.5, backgroundColor: colors.glassBorder, marginLeft: spacing.lg + 32 + 12 },
   colorDot: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, borderColor: colors.border },
 
@@ -854,9 +854,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
     padding: spacing.xl, borderBottomWidth: 0.5, borderBottomColor: colors.border,
   },
-  modalTitle: { fontFamily: fonts.semibold, fontSize: 16, fontWeight: '700', color: colors.text },
+  modalTitle: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
   modalClose: { paddingHorizontal: 14, paddingVertical: 7, backgroundColor: colors.surface2, borderRadius: radius.full },
-  modalCloseText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2, fontWeight: '500' },
+  modalCloseText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2, },
   modalContent: { padding: spacing.xl, paddingBottom: 60 },
 
   colorPickerContent: { padding: spacing.xl, alignItems: 'center' },
@@ -868,9 +868,9 @@ const styles = StyleSheet.create({
     shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 4,
   },
   colorSwatchSelected: { borderWidth: 3, borderColor: colors.white, shadowOpacity: 0.4, shadowRadius: 8 },
-  colorSwatchCheck: { fontFamily: fonts.semibold, fontSize: 20, color: colors.white, fontWeight: '800' },
+  colorSwatchCheck: { fontFamily: fonts.semibold, fontSize: 20, color: colors.white, },
   colorPreview: { alignItems: 'center', marginBottom: 32, gap: 12 },
-  colorPreviewName: { fontFamily: fonts.semibold, fontSize: 16, fontWeight: '600', color: colors.text },
+  colorPreviewName: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text },
   colorSaveBtn: {
     backgroundColor: colors.primary, borderRadius: radius.md,
     paddingVertical: 14, paddingHorizontal: 48, alignItems: 'center', width: '100%',
@@ -886,15 +886,15 @@ const styles = StyleSheet.create({
   },
   pickerRowSelected: { backgroundColor: colors.accentBg },
   pickerFlag: { fontFamily: fonts.regular, fontSize: 24 },
-  pickerSymbol: { fontFamily: fonts.semibold, fontSize: 20, width: 32, textAlign: 'center', color: colors.text, fontWeight: '600' },
+  pickerSymbol: { fontFamily: fonts.semibold, fontSize: 20, width: 32, textAlign: 'center', color: colors.text, },
   pickerLabel: { flex: 1, fontFamily: fonts.regular, fontSize: 15, color: colors.text },
-  pickerCheck: { fontFamily: fonts.semibold, fontSize: 16, color: colors.accent2, fontWeight: '700' },
+  pickerCheck: { fontFamily: fonts.semibold, fontSize: 16, color: colors.accent2, },
 
   deleteWarning: {
     backgroundColor: 'rgba(236,93,98,0.06)', borderWidth: 1,
     borderColor: 'rgba(236,93,98,0.2)', borderRadius: radius.md, padding: 16, marginBottom: 24,
   },
-  deleteWarningTitle: { fontFamily: fonts.semibold, fontSize: 15, fontWeight: '700', color: colors.red, marginBottom: 10 },
+  deleteWarningTitle: { fontFamily: fonts.semibold, fontSize: 15, color: colors.red, marginBottom: 10 },
   deleteWarningText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text2, lineHeight: 20 },
   deleteConfirmLabel: { fontFamily: fonts.regular, fontSize: 13, color: colors.text2, marginBottom: 10 },
   deleteConfirmInput: {
@@ -904,7 +904,7 @@ const styles = StyleSheet.create({
   },
   deleteBtn: { backgroundColor: colors.red, borderRadius: radius.md, paddingVertical: 14, alignItems: 'center' },
   deleteBtnDisabled: { opacity: 0.35 },
-  deleteBtnText: { fontFamily: fonts.semibold, fontSize: 15, fontWeight: '700', color: colors.white },
+  deleteBtnText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.white },
   deleteCancelBtn: { marginTop: 14, alignItems: 'center', paddingVertical: 10 },
   deleteCancelText: { fontFamily: fonts.regular, fontSize: 13, color: colors.text3 },
 });

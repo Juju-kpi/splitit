@@ -142,9 +142,9 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface2, borderWidth: 0.5, borderColor: colors.border,
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full, marginBottom: 32,
   },
-  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, fontWeight: '500' },
+  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, },
   titleBlock: { marginBottom: 28 },
-  title: { fontFamily: fonts.semibold, fontSize: 26, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  title: { fontFamily: fonts.semibold, fontSize: 26, color: colors.text, marginBottom: 8 },
   sub: { fontFamily: fonts.regular, fontSize: 14, color: colors.text3, lineHeight: 20 },
   error: { color: colors.red, fontFamily: fonts.regular, fontSize: 13, marginBottom: 8 },
 });

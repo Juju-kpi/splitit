@@ -11,7 +11,7 @@ import { useRouter } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useAuthStore } from '@/store/authStore'
 import { userApi, authApi, ocrApi } from '@/lib/api'
-import { Avatar, GlassCard, SectionLabel, Button, Input, Notice } from '@/components/ui'
+import { Avatar, GlassCard, SectionLabel, Button, Input, Notice, ScreenHeader } from '@/components/ui'
 import type { LucideIcon } from 'lucide-react'
 import {
   Calendar, Droplet, Globe, Repeat, Bell, Clock, Download, Lock,
@@ -127,7 +127,7 @@ function Modal({ visible, onClose, title, children }: { visible: boolean; onClos
       <div className="absolute inset-0 bg-black/70" onClick={onClose} />
       <div className="relative w-full max-w-sm bg-surface border border-border rounded-t-3xl sm:rounded-3xl p-6 pb-[max(env(safe-area-inset-bottom),24px)] max-h-[80vh] overflow-y-auto">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-base font-bold text-text">{title}</h2>
+          <h2 className="text-base font-semibold text-text">{title}</h2>
           <button onClick={onClose} className="bg-surface2 px-3 py-1.5 rounded-full text-xs text-text2 hover:bg-surface3 transition-colors">{t('common.close')}</button>
         </div>
         {children}
@@ -328,11 +328,7 @@ export default function SettingsPage() {
 
   return (
     <div className="min-h-screen bg-bg">
-      {/* Header */}
-      <div className="px-5 pt-[max(env(safe-area-inset-top),28px)] pb-4 sticky top-0 z-20 glass border-b border-white/5">
-        <h1 className="text-2xl font-extrabold tracking-tight text-text">{t('settings.title')}</h1>
-        <p className="text-sm text-text3 mt-0.5">{t('settings.subtitle')}</p>
-      </div>
+      <ScreenHeader title={t('settings.title')} subtitle={t('settings.subtitle')} />
 
       <div className="px-5 pb-28">
         {/* Profil hero */}
@@ -343,9 +339,9 @@ export default function SettingsPage() {
               <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-surface border border-border flex items-center justify-center text-xs">✏️</div>
             </button>
             <div>
-              <p className="text-base font-bold text-text">{user?.username}</p>
+              <p className="text-base font-semibold text-text">{user?.username}</p>
               <p className="text-xs text-text3 mt-0.5">{user?.email}</p>
-              <span className="inline-block mt-2 text-[10px] font-bold text-accent2 bg-accent/10 border border-accent/20 px-2.5 py-1 rounded-full">{t('settings.active_member')}</span>
+              <span className="inline-block mt-2 text-[10px] font-semibold text-accent2 bg-accent/10 border border-accent/20 px-2.5 py-1 rounded-full">{t('settings.active_member')}</span>
             </div>
           </div>
         </div>
@@ -354,8 +350,8 @@ export default function SettingsPage() {
         <SectionLabel label={t('settings.ocr_title')} />
         <div className="glass-card rounded-2xl p-4 mb-1">
           <div className="flex items-center justify-between mb-3">
-            <span className="text-sm font-bold text-text">🧠 {t('settings.ocr_model')} · v1.4</span>
-            <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${accuracy >= 80 ? 'bg-green/10 text-green' : 'bg-amber/10 text-amber'}`}>
+            <span className="text-sm font-semibold text-text">🧠 {t('settings.ocr_model')} · v1.4</span>
+            <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${accuracy >= 80 ? 'bg-green/10 text-green' : 'bg-amber/10 text-amber'}`}>
               {t('settings.ocr_accurate', { v: accuracy.toFixed(0) })}
             </span>
           </div>
@@ -464,7 +460,7 @@ export default function SettingsPage() {
             <button key={color} onClick={() => setSelectedColor(color)}
               className={`w-12 h-12 rounded-full flex items-center justify-center transition-all ${selectedColor === color ? 'ring-2 ring-offset-2 ring-offset-surface ring-white scale-110' : ''}`}
               style={{ backgroundColor: color }}>
-              {selectedColor === color && <span className="text-white font-bold text-lg">✓</span>}
+              {selectedColor === color && <span className="text-white font-semibold text-lg">✓</span>}
             </button>
           ))}
         </div>
@@ -481,8 +477,8 @@ export default function SettingsPage() {
             <button key={lang.code} onClick={() => setSelectedLang(lang.code)}
               className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-colors ${selectedLang === lang.code ? 'bg-accent/10 border border-accent/25' : 'hover:bg-surface2'}`}>
               <span className="text-2xl">{lang.flag}</span>
-              <span className={`flex-1 text-sm text-left ${selectedLang === lang.code ? 'text-accent2 font-bold' : 'text-text'}`}>{lang.label}</span>
-              {selectedLang === lang.code && <span className="text-accent2 font-bold">✓</span>}
+              <span className={`flex-1 text-sm text-left ${selectedLang === lang.code ? 'text-accent2 font-semibold' : 'text-text'}`}>{lang.label}</span>
+              {selectedLang === lang.code && <span className="text-accent2 font-semibold">✓</span>}
             </button>
           ))}
         </div>
@@ -497,8 +493,8 @@ export default function SettingsPage() {
             <button key={currency.code} onClick={() => setSelectedCurrency(currency.code)}
               className={`w-full flex items-center gap-3 px-4 py-3.5 rounded-xl transition-colors ${selectedCurrency === currency.code ? 'bg-accent/10 border border-accent/25' : 'hover:bg-surface2'}`}>
               <span className="w-8 text-center font-semibold text-text">{currency.symbol}</span>
-              <span className={`flex-1 text-sm text-left ${selectedCurrency === currency.code ? 'text-accent2 font-bold' : 'text-text'}`}>{t(`settings.currency_${currency.code.toLowerCase()}`)}</span>
-              {selectedCurrency === currency.code && <span className="text-accent2 font-bold">✓</span>}
+              <span className={`flex-1 text-sm text-left ${selectedCurrency === currency.code ? 'text-accent2 font-semibold' : 'text-text'}`}>{t(`settings.currency_${currency.code.toLowerCase()}`)}</span>
+              {selectedCurrency === currency.code && <span className="text-accent2 font-semibold">✓</span>}
             </button>
           ))}
         </div>
@@ -510,12 +506,12 @@ export default function SettingsPage() {
         {deleteStep === 'confirm' ? (
           <>
             <div className="bg-red/5 border border-red/20 rounded-xl p-4 mb-5">
-              <p className="text-sm font-bold text-red mb-2">⚠️ {t('settings.delete_warning')}</p>
+              <p className="text-sm font-semibold text-red mb-2">⚠️ {t('settings.delete_warning')}</p>
               <p className="text-sm text-text2 leading-relaxed whitespace-pre-line">
                 {t('settings.delete_bullets')}
               </p>
             </div>
-            <p className="text-sm text-text2 mb-2">{t('settings.delete_type_before')} <span className="text-red font-bold">{t('settings.delete_keyword')}</span> {t('settings.delete_type_after')}</p>
+            <p className="text-sm text-text2 mb-2">{t('settings.delete_type_before')} <span className="text-red font-semibold">{t('settings.delete_keyword')}</span> {t('settings.delete_type_after')}</p>
             <Input label="" placeholder={t('settings.delete_keyword')} value={deleteConfirm} onChange={setDeleteConfirm} />
             <Button label={`${t('common.continue')} →`} variant="danger"
               onClick={() => { if (deleteConfirm.trim().toLowerCase() === deleteKeyword) setDeleteStep('password') }}
@@ -524,7 +520,7 @@ export default function SettingsPage() {
         ) : (
           <>
             <div className="bg-red/5 border border-red/20 rounded-xl p-4 mb-5">
-              <p className="text-sm font-bold text-red mb-1">🔑 {t('settings.delete_confirm_pw')}</p>
+              <p className="text-sm font-semibold text-red mb-1">🔑 {t('settings.delete_confirm_pw')}</p>
               <p className="text-sm text-text2">{t('settings.delete_confirm_pw_sub')}</p>
             </div>
             <Input label={t('auth.password')} type="password" value={deletePassword} onChange={setDeletePassword} />

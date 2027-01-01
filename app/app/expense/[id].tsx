@@ -344,26 +344,26 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface2, borderWidth: 0.5, borderColor: colors.border,
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full,
   },
-  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, fontWeight: '500' },
-  title: { fontFamily: fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.text, flex: 1, textAlign: 'center', marginHorizontal: 8 },
+  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, },
+  title: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text, flex: 1, textAlign: 'center', marginHorizontal: 8 },
   editBtn: {
     backgroundColor: colors.accentBg, borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.3)',
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full,
   },
-  editBtnText: { color: colors.accent2, fontFamily: fonts.semibold, fontSize: 12, fontWeight: '600' },
+  editBtnText: { color: colors.accent2, fontFamily: fonts.semibold, fontSize: 12, },
   saveBtn: { backgroundColor: colors.primary, paddingHorizontal: 14, paddingVertical: 6, borderRadius: radius.full },
-  saveBtnText: { color: colors.onPrimary, fontFamily: fonts.semibold, fontSize: 12, fontWeight: '600' },
+  saveBtnText: { color: colors.onPrimary, fontFamily: fonts.semibold, fontSize: 12, },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: 80 },
   photoBlock: { marginBottom: 12 },
   photoBtn: {
     backgroundColor: colors.surface2, borderWidth: 0.5, borderColor: colors.border,
     borderRadius: radius.sm, padding: 12, alignItems: 'center', marginBottom: 2,
   },
-  photoBtnText: { fontFamily: fonts.medium, fontSize: 13, color: colors.accent2, fontWeight: '500' },
+  photoBtnText: { fontFamily: fonts.medium, fontSize: 13, color: colors.accent2, },
   photo: { width: '100%', height: 320, borderRadius: radius.sm, backgroundColor: colors.surface3, marginTop: 6 },
   metaRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10 },
   metaLabel: { fontFamily: fonts.regular, fontSize: 13, color: colors.text3 },
-  metaValue: { fontFamily: fonts.medium, fontSize: 13, color: colors.text, fontWeight: '500' },
+  metaValue: { fontFamily: fonts.medium, fontSize: 13, color: colors.text, },
   // Note
   noteInput: {
     backgroundColor: colors.surface2, borderRadius: radius.sm, padding: 12,
@@ -378,19 +378,19 @@ const styles = StyleSheet.create({
   notePlaceholder: { fontFamily: fonts.regular, fontSize: 13, color: colors.text3, fontStyle: 'italic' },
   // Items
   itemRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 8 },
-  itemName: { fontFamily: fonts.medium, fontSize: 13, fontWeight: '500', color: colors.text },
+  itemName: { fontFamily: fonts.medium, fontSize: 13, color: colors.text },
   itemAssigned: { fontFamily: fonts.regular, fontSize: 11, color: colors.text3, marginTop: 2 },
   itemPrice: { fontSize: 13, fontFamily: fonts.mono, color: colors.text2 },
   // Splits
   splitRow: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10 },
   splitName: { flex: 1, fontFamily: fonts.regular, fontSize: 14, color: colors.text },
-  splitAmt: { fontSize: 14, fontFamily: fonts.mono, color: colors.amber, fontWeight: '500' },
+  splitAmt: { fontSize: 14, fontFamily: fonts.mono, color: colors.amber, },
   todoBanner: {
     backgroundColor: 'rgba(232,163,61,0.06)',
     borderWidth: 1, borderColor: 'rgba(232,163,61,0.22)',
     borderRadius: 14, padding: 14, marginBottom: 14,
   },
-  todoTitle: { fontFamily: fonts.semibold, fontSize: 14, fontWeight: '600', color: colors.amber, marginBottom: 4 },
+  todoTitle: { fontFamily: fonts.semibold, fontSize: 14, color: colors.amber, marginBottom: 4 },
   todoText: { fontFamily: fonts.regular, fontSize: 12, color: colors.text2, lineHeight: 18, marginBottom: 10 },
   todoBtn: {
     alignSelf: 'flex-start',
@@ -398,10 +398,10 @@ const styles = StyleSheet.create({
     borderWidth: 1, borderColor: 'rgba(255,255,255,0.25)',
     paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20,
   },
-  todoBtnText: { fontFamily: fonts.semibold, fontSize: 12, fontWeight: '600', color: colors.accent2 },
+  todoBtnText: { fontFamily: fonts.semibold, fontSize: 12, color: colors.accent2 },
   settledTag: { fontFamily: fonts.regular, fontSize: 10, color: colors.green, marginTop: 2 },
   // Edit
-  label: { fontFamily: fonts.medium, fontSize: 11, fontWeight: '500', color: colors.text3, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8, marginTop: 4 },
+  label: { fontFamily: fonts.medium, fontSize: 11, color: colors.text3, textTransform: 'uppercase', letterSpacing: 0.8, marginBottom: 8, marginTop: 4 },
   hint: { fontFamily: fonts.regular, fontSize: 11, color: colors.text3, marginBottom: 12, marginTop: -4 },
   textInput: {
     backgroundColor: colors.surface2, borderWidth: 0.5, borderColor: colors.border,
@@ -414,6 +414,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.full, borderWidth: 1.5, borderColor: colors.border,
   },
   payerChipOn: { borderColor: colors.accent, backgroundColor: colors.accentBg },
-  payerChipText: { fontFamily: fonts.medium, fontSize: 13, fontWeight: '500', color: colors.text2 },
+  payerChipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap' },
 });

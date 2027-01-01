@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     ...shadows.accent,
   },
-  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, fontWeight: '800', color: colors.accent },
-  logo: { fontFamily: fonts.semibold, fontSize: 36, fontWeight: '800', letterSpacing: -1.5, color: colors.text },
-  tagline: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3, marginTop: 6, fontWeight: '500', letterSpacing: 0.2 },
+  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, color: colors.accent },
+  logo: { fontFamily: fonts.semibold, fontSize: 36, letterSpacing: -0.9, color: colors.text },
+  tagline: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3, marginTop: 6, letterSpacing: 0.2 },
 
   // Form card
   formCard: {
@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   formTitle: {
-    fontFamily: fonts.semibold, fontSize: 20, fontWeight: '700', color: colors.text,
+    fontFamily: fonts.semibold, fontSize: 20, color: colors.text,
     marginBottom: 20, letterSpacing: -0.3,
   },
 
@@ -186,9 +186,9 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
   },
   checkboxOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  checkmark: { color: colors.white, fontFamily: fonts.semibold, fontSize: 12, fontWeight: '800' },
-  rememberText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2, fontWeight: '500' },
-  forgotText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent2, fontWeight: '600', minHeight: 44, textAlignVertical: 'center', lineHeight: 44 },
+  checkmark: { color: colors.white, fontFamily: fonts.semibold, fontSize: 12, },
+  rememberText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2, },
+  forgotText: { fontFamily: fonts.semibold, fontSize: 13, color: colors.accent2, minHeight: 44, textAlignVertical: 'center', lineHeight: 44 },
 
   // Error
   errorBox: {
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   // Switch
   switchWrap: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 16 },
   switchLine: { flex: 1, height: 0.5, backgroundColor: colors.glassBorder },
-  switchOr: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, fontWeight: '500' },
+  switchOr: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, },
 
   // Register
   registerBtn: {
@@ -212,5 +212,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, paddingVertical: 15,
     alignItems: 'center', minHeight: 52, justifyContent: 'center',
   },
-  registerBtnText: { fontFamily: fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.text2 },
+  registerBtnText: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text2 },
 });

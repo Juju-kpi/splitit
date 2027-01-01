@@ -111,15 +111,15 @@ const styles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center',
     marginBottom: 14, ...shadows.accent,
   },
-  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, fontWeight: '800', color: colors.accent },
-  logo: { fontFamily: fonts.semibold, fontSize: 34, fontWeight: '800', letterSpacing: -1.2, color: colors.text },
-  tagline: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3, marginTop: 6, fontWeight: '500' },
+  logoMarkText: { fontFamily: fonts.semibold, fontSize: 28, color: colors.accent },
+  logo: { fontFamily: fonts.semibold, fontSize: 34, letterSpacing: -0.9, color: colors.text },
+  tagline: { fontFamily: fonts.medium, fontSize: 13, color: colors.text3, marginTop: 6, },
   formCard: {
     backgroundColor: colors.glass,
     borderWidth: 1, borderColor: colors.glassBorder,
     borderRadius: radius.lg, padding: spacing.xl, marginBottom: 20,
   },
-  formTitle: { fontFamily: fonts.semibold, fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: 20, letterSpacing: -0.3 },
+  formTitle: { fontFamily: fonts.semibold, fontSize: 20, color: colors.text, marginBottom: 20, letterSpacing: -0.3 },
   errorBox: {
     flexDirection: 'row', alignItems: 'center', gap: 8,
     backgroundColor: colors.redBg, borderWidth: 1, borderColor: 'rgba(236,93,98,0.2)',
@@ -128,5 +128,5 @@ const styles = StyleSheet.create({
   errorDot: { fontFamily: fonts.regular, fontSize: 14, color: colors.red },
   errorText: { fontFamily: fonts.regular, fontSize: 13, color: colors.red, flex: 1 },
   backBtn: { alignItems: 'center', paddingVertical: 16, minHeight: 52, justifyContent: 'center' },
-  backBtnText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text3, fontWeight: '500' },
+  backBtnText: { fontFamily: fonts.medium, fontSize: 14, color: colors.text3, },
 });

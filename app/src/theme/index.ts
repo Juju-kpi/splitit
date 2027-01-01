@@ -149,7 +149,7 @@ export const globalStyles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: radius.full,
     fontSize: 11,
-    fontWeight: '600' as const,
+    fontFamily: fonts.semibold,
   },
   row: {
     flexDirection: 'row' as const,

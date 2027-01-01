@@ -323,7 +323,7 @@ function SettlementsInner() {
         <div className="absolute inset-0 bg-black/70" onClick={() => setShowLog(false)} />
         <div className="relative w-full max-w-sm bg-surface border border-border rounded-t-3xl sm:rounded-3xl p-6 pb-[max(env(safe-area-inset-bottom),24px)] max-h-[80vh] overflow-y-auto">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-base font-bold text-text">📋 {t('balances.detail_title')}</h2>
+            <h2 className="text-base font-semibold text-text">📋 {t('balances.detail_title')}</h2>
             <button onClick={() => setShowLog(false)} className="bg-surface2 border border-border px-3 py-1.5 rounded-full text-xs text-text2">{t('common.close')}</button>
           </div>
 
@@ -448,7 +448,7 @@ function SettlementsInner() {
                 {/* La vérification : la somme doit tomber à zéro au centime. */}
                 <div className="flex justify-between items-center text-xs mt-3 px-1">
                   <span className="text-text2 font-semibold">{t('settlements.calc_total')}</span>
-                  <span className={`font-mono font-bold ${Math.abs(total) < 0.005 ? 'text-green' : 'text-amber'}`}>
+                  <span className={`font-mono font-semibold ${Math.abs(total) < 0.005 ? 'text-green' : 'text-amber'}`}>
                     {fmt(total)}
                   </span>
                 </div>
@@ -535,7 +535,7 @@ function SettlementsInner() {
           <div className="absolute inset-0 bg-black/70" onClick={() => setSettleFor(null)} />
           <div className="relative w-full max-w-sm bg-surface border border-border rounded-t-3xl sm:rounded-3xl p-6 pb-[max(env(safe-area-inset-bottom),24px)] max-h-[85vh] overflow-y-auto">
             <div className="flex items-center justify-between mb-1">
-              <h2 className="text-base font-bold text-text">{t('settlements.modal_title')}</h2>
+              <h2 className="text-base font-semibold text-text">{t('settlements.modal_title')}</h2>
               <button onClick={() => setSettleFor(null)} className="bg-surface2 border border-border px-3 py-1.5 rounded-full text-xs text-text2">
                 {t('common.close')}
               </button>

@@ -39,14 +39,14 @@ export default function RegisterPage() {
       <form onSubmit={handleRegister} className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-8">
           <div className="w-[60px] h-[60px] rounded-2xl bg-accent/10 border border-accent/30 flex items-center justify-center mb-3.5">
-            <span className="text-3xl font-extrabold text-accent">S</span>
+            <span className="text-3xl font-semibold text-accent">S</span>
           </div>
-          <h1 className="text-[34px] font-extrabold tracking-tight text-text">Scan2Split</h1>
+          <h1 className="text-[34px] font-semibold tracking-tight text-text">Scan2Split</h1>
           <p className="text-xs text-text3 mt-1.5 font-medium">{t('auth.register')}</p>
         </div>
 
         <div className="glass rounded-2xl p-5 mb-5">
-          <h2 className="text-xl font-bold text-text mb-5 tracking-tight">{t('auth.register_screen_title')}</h2>
+          <h2 className="text-xl font-semibold text-text mb-5 tracking-tight">{t('auth.register_screen_title')}</h2>
           <Input label={t('auth.email')} placeholder={t('auth.email_ph')} value={email} onChange={v => { setEmail(v); setError('') }} type="email" />
           <Input label={t('auth.username')} placeholder={t('auth.username_ph')} value={username} onChange={v => { setUsername(v); setError('') }} />
           <Input label={t('auth.password')} placeholder={t('auth.password_min')} value={password} onChange={v => { setPassword(v); setError('') }} type="password" />

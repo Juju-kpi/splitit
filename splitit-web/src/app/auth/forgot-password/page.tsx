@@ -54,7 +54,7 @@ function ForgotPasswordInner() {
         resetDone ? (
           <>
             <div className="mb-7">
-              <h1 className="text-[26px] font-bold text-text mb-2">{t('auth.password_updated')}</h1>
+              <h1 className="text-[26px] font-semibold text-text mb-2">{t('auth.password_updated')}</h1>
               <p className="text-sm text-text3 leading-relaxed">{t('auth.password_updated_sub')}</p>
             </div>
             <Button label={t('auth.sign_in')} onClick={() => router.replace('/auth/login')} />
@@ -62,7 +62,7 @@ function ForgotPasswordInner() {
         ) : (
           <form onSubmit={handleReset}>
             <div className="mb-7">
-              <h1 className="text-[26px] font-bold text-text mb-2">{t('expense_flow.new_password_title')}</h1>
+              <h1 className="text-[26px] font-semibold text-text mb-2">{t('expense_flow.new_password_title')}</h1>
               <p className="text-sm text-text3 leading-relaxed">{t('expense_flow.new_password_sub')}</p>
             </div>
             <Input label={t('auth.new_password')} placeholder="••••••••" value={password} onChange={v => { setPassword(v); setError('') }} type="password" autoFocus />
@@ -74,7 +74,7 @@ function ForgotPasswordInner() {
       ) : (
         <>
           <div className="mb-7">
-            <h1 className="text-[26px] font-bold text-text mb-2">{t('auth.forgot_title')}</h1>
+            <h1 className="text-[26px] font-semibold text-text mb-2">{t('auth.forgot_title')}</h1>
             <p className="text-sm text-text3 leading-relaxed">
               {t('auth.forgot_sub_long')}
             </p>

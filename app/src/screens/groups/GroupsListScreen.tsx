@@ -119,10 +119,10 @@ const styles = StyleSheet.create({
   },
   groupCardInner: { flex: 1, padding: spacing.lg },
   groupCardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  groupName: { fontFamily: fonts.semibold, fontSize: 16, fontWeight: '600', color: colors.text, flex: 1, marginRight: 8 },
+  groupName: { fontFamily: fonts.semibold, fontSize: 16, color: colors.text, flex: 1, marginRight: 8 },
   groupCardFooter: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10 },
   groupDate: { fontFamily: fonts.regular, fontSize: 11, color: colors.text3 },
-  groupArrow: { fontFamily: fonts.regular, fontSize: 20, color: colors.text3, fontWeight: '200' },
+  groupArrow: { fontFamily: fonts.regular, fontSize: 20, color: colors.text3, },
 
   // Empty state
   empty: { alignItems: 'center', paddingTop: 60, paddingHorizontal: 20 },
@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   emptyEmoji: { fontFamily: fonts.regular, fontSize: 36 },
-  emptyTitle: { fontFamily: fonts.semibold, fontSize: 20, fontWeight: '700', color: colors.text, marginBottom: 8, letterSpacing: -0.3 },
+  emptyTitle: { fontFamily: fonts.semibold, fontSize: 20, color: colors.text, marginBottom: 8, letterSpacing: -0.3 },
   emptySubtitle: { fontFamily: fonts.regular, fontSize: 13, color: colors.text3, textAlign: 'center', lineHeight: 19, marginBottom: 32 },
   emptyActions: { gap: 10, width: '100%' },
   emptyBtn: {
@@ -146,5 +146,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface2, borderWidth: 1, borderColor: colors.glassBorder,
     paddingVertical: 15, borderRadius: radius.md, alignItems: 'center', minHeight: 52,
   },
-  emptyBtnGhostText: { color: colors.text2, fontFamily: fonts.semibold, fontSize: 15, fontWeight: '600' },
+  emptyBtnGhostText: { color: colors.text2, fontFamily: fonts.semibold, fontSize: 15, },
 });

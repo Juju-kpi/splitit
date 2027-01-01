@@ -3,13 +3,17 @@
 // Quelle version de l'application mobile tourne chez l'utilisateur, et
 // faut-il l'inviter — ou l'obliger — a se mettre a jour.
 //
-// Les seuils viennent de l'environnement (Render), pas du code : annoncer une
-// nouvelle version ne doit pas demander un redeploiement.
-//   APP_LATEST_VERSION  version publiee sur le store, ex. "1.3.0"
+// La derniere version publiee est inscrite ici (PUBLISHED_VERSION) : les deux
+// serveurs se redeploient depuis main, une seule modification suffit. La
+// variable Render ne sert plus que si elle annonce une version plus recente.
+//   APP_LATEST_VERSION  facultatif, ex. "1.3.0"
 //   APP_MIN_VERSION     en dessous, l'application est bloquee
 //   APP_ANDROID_URL     lien Play Store
 //   APP_IOS_URL         lien App Store
 //   APP_UPDATE_NOTES    une phrase affichee dans le message
+
+/** A relever seulement quand la version est visible sur le Play Store. */
+export const PUBLISHED_VERSION = '1.4.1';
 
 export type VersionVerdict = 'ok' | 'update-available' | 'update-required';
 
@@ -63,9 +67,14 @@ export interface AppVersionInfo {
   notes: string | null;
 }
 
-/** Ce que renvoie GET /api/app-version, a partir de l'environnement. */
-export function appVersionInfo(current: string | undefined, env = process.env): AppVersionInfo {
-  const latest = (env.APP_LATEST_VERSION || '').trim();
+/** Ce que renvoie GET /api/app-version : le code, complete par l'environnement. */
+export function appVersionInfo(
+  current: string | undefined, env = process.env, published = PUBLISHED_VERSION
+): AppVersionInfo {
+  const fromEnv = (env.APP_LATEST_VERSION || '').trim();
+  const latest = isVersion(published) && !(isVersion(fromEnv) && compareVersions(fromEnv, published) > 0)
+    ? published
+    : fromEnv;
   const minimum = (env.APP_MIN_VERSION || '').trim();
   const android = (env.APP_ANDROID_URL || '').trim() || null;
   const ios = (env.APP_IOS_URL || '').trim() || null;

@@ -279,11 +279,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface2, borderWidth: 0.5, borderColor: colors.border,
     paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.full,
   },
-  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, fontWeight: '500' },
-  title: { fontFamily: fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.text },
+  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, },
+  title: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
   scroll: { paddingHorizontal: spacing.xl, paddingBottom: 80 },
   sectionLabel: {
-    fontFamily: fonts.medium, fontSize: 11, fontWeight: '500', color: colors.text3, textTransform: 'uppercase',
+    fontFamily: fonts.medium, fontSize: 11, color: colors.text3, textTransform: 'uppercase',
     letterSpacing: 0.8, marginTop: 20, marginBottom: 10,
   },
   memberRow: {
@@ -291,14 +291,14 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderWidth: 0.5, borderColor: colors.border,
     borderRadius: radius.md, padding: 14, marginBottom: 8,
   },
-  memberName: { fontFamily: fonts.medium, fontSize: 14, fontWeight: '500', color: colors.text },
+  memberName: { fontFamily: fonts.medium, fontSize: 14, color: colors.text },
   memberSub: { fontFamily: fonts.regular, fontSize: 11, color: colors.green, marginTop: 2 },
   selectArrow: { fontFamily: fonts.regular, fontSize: 18, color: colors.text3 },
   addBtn: {
     borderWidth: 1.5, borderColor: colors.border2, borderStyle: 'dashed',
     borderRadius: radius.md, padding: 16, alignItems: 'center',
   },
-  addBtnText: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent2, fontWeight: '500' },
+  addBtnText: { fontFamily: fonts.medium, fontSize: 14, color: colors.accent2, },
   dangerZone: { marginTop: 28, paddingTop: 20, borderTopWidth: 0.5, borderTopColor: colors.border },
   dangerHint: { fontFamily: fonts.regular, fontSize: 12, color: colors.text3, lineHeight: 18, marginBottom: 12 },
 });

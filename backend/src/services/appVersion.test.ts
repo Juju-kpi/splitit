@@ -49,17 +49,17 @@ let info = appVersionInfo('1.2.2', {
   APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '1.0.0',
   APP_ANDROID_URL: 'https://play.google.com/store/apps/details?id=com.julien.splitit',
   APP_UPDATE_NOTES: 'Nouvelle identite visuelle.',
-} as any);
+} as any, '');
 assert(info.status === 'update-available' && info.latest === '1.3.0'
     && info.android?.includes('play.google.com') === true && info.notes !== null,
        'seuils, lien et message remontent');
 assert(info.ios === null, 'un lien non renseigne vaut null, pas une chaine vide');
 
-info = appVersionInfo('1.2.2', {} as any);
+info = appVersionInfo('1.2.2', {} as any, '');
 assert(info.status === 'ok' && info.latest === null && info.minimum === null,
        'environnement vide : rien n est annonce, l application n est pas genee');
 
-info = appVersionInfo(undefined, { APP_LATEST_VERSION: '9.9.9', APP_MIN_VERSION: '9.9.9' } as any);
+info = appVersionInfo(undefined, { APP_LATEST_VERSION: '9.9.9', APP_MIN_VERSION: '9.9.9' } as any, '');
 assert(info.status === 'ok',
        'un client qui n envoie pas sa version n est jamais bloque');
 
@@ -70,26 +70,37 @@ console.log('6) un blocage sans lien vers le store enfermerait l utilisateur');
 // inutilisable. Tant qu aucun store n est renseigne, on se contente de
 // proposer. La garde vit cote serveur : c est le seul levier qui atteigne
 // les applications deja installees.
-info = appVersionInfo('1.0.0', { APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '1.2.0' } as any);
+info = appVersionInfo('1.0.0', { APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '1.2.0' } as any, '');
 assert(info.status === 'update-available',
        'seuil bloquant mais aucun store : on propose au lieu d enfermer');
 
 info = appVersionInfo('1.0.0', {
   APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '1.2.0',
   APP_ANDROID_URL: 'https://play.google.com/store/apps/details?id=com.julien.splitit',
-} as any);
+} as any, '');
 assert(info.status === 'update-required',
        'avec un lien Play Store, le blocage reprend ses droits');
 
 info = appVersionInfo('1.0.0', {
   APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '1.2.0',
   APP_IOS_URL: 'https://apps.apple.com/app/id000000',
-} as any);
+} as any, '');
 assert(info.status === 'update-required', 'un lien App Store suffit aussi');
 
-info = appVersionInfo('1.3.0', { APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '9.9.9' } as any);
+info = appVersionInfo('1.3.0', { APP_LATEST_VERSION: '1.3.0', APP_MIN_VERSION: '9.9.9' } as any, '');
 assert(info.status === 'ok',
        'a jour mais sous un minimum absurde et sans store : on ne dit rien');
+
+console.log('\n7) version inscrite dans le code');
+const store = { APP_ANDROID_URL: 'https://play.google.com/store/apps/details?id=com.julien.splitit' };
+info = appVersionInfo('1.4.1', { ...store, APP_LATEST_VERSION: '1.3.1' } as any, '1.5.0');
+assert(info.latest === '1.5.0' && info.status === 'update-available', 'le code l emporte sur une variable plus ancienne');
+info = appVersionInfo('1.5.0', { ...store, APP_LATEST_VERSION: '1.3.1' } as any, '1.5.0');
+assert(info.status === 'ok', 'a jour : aucun message');
+info = appVersionInfo('1.5.0', { ...store, APP_LATEST_VERSION: '1.6.0' } as any, '1.5.0');
+assert(info.latest === '1.6.0', 'une variable plus recente l emporte');
+info = appVersionInfo('1.4.1', store as any, '1.5.0');
+assert(info.latest === '1.5.0', 'sans variable, le code suffit');
 
 console.log(`\n${passed} réussis, ${failed} échoués\n`);
 process.exit(failed > 0 ? 1 : 0);

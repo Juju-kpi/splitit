@@ -33,7 +33,7 @@ function StepHeader({ title, onBack }: { title: string; onBack: () => void }) {
         <button onClick={onBack} className="bg-surface2 px-3 py-1.5 rounded-full text-xs font-medium text-text2 shrink-0 hover:bg-surface3 transition-colors">
           {t('common.back')}
         </button>
-        <h1 className="text-base font-bold text-text truncate">{title}</h1>
+        <h1 className="text-base font-semibold text-text truncate">{title}</h1>
       </div>
     </div>
   )

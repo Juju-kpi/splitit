@@ -110,7 +110,7 @@ function JoinGroupInner() {
       {/* ── Étape 1 : le code ─────────────────────────────────────────── */}
       {step === 'code' && (
         <form onSubmit={handlePreview}>
-          <h1 className="text-[26px] font-bold text-text mb-1">{t('groups.join')}</h1>
+          <h1 className="text-[26px] font-semibold text-text mb-1">{t('groups.join')}</h1>
           <p className="text-sm text-text3 mb-7">{t('groups.join_sub')}</p>
           <Input
             label={t('groups.invite_code')}
@@ -131,7 +131,7 @@ function JoinGroupInner() {
       {/* ── Étape 2 : réclamer un membre placeholder ──────────────────── */}
       {step === 'claim' && (
         <div>
-          <h1 className="text-[22px] font-bold text-text mb-2">{t('groups.claim_title')}</h1>
+          <h1 className="text-[22px] font-semibold text-text mb-2">{t('groups.claim_title')}</h1>
           <p className="text-[13px] text-text3 leading-relaxed mb-4">{t('groups.claim_sub_long')}</p>
 
           <div className="space-y-2 mb-3">
@@ -180,7 +180,7 @@ function JoinGroupInner() {
       {/* ── Étape 3 : rejoindre avec son propre nom ───────────────────── */}
       {step === 'name' && (
         <div>
-          <h1 className="text-[22px] font-bold text-text mb-2">{t('groups.your_name_in_group')}</h1>
+          <h1 className="text-[22px] font-semibold text-text mb-2">{t('groups.your_name_in_group')}</h1>
           <p className="text-[13px] text-text3 leading-relaxed mb-5">{t('groups.name_step_sub')}</p>
           <Input
             label={t('groups.first_name')}

@@ -46,21 +46,21 @@ export default function LoginPage() {
       <form onSubmit={handleLogin} className="w-full max-w-sm">
         <div className="flex flex-col items-center mb-9">
           <div className="w-[60px] h-[60px] rounded-2xl bg-accent/10 border border-accent/30 flex items-center justify-center mb-4">
-            <span className="text-3xl font-extrabold text-accent">S</span>
+            <span className="text-3xl font-semibold text-accent">S</span>
           </div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-text">Scan2Split</h1>
+          <h1 className="text-4xl font-semibold tracking-tight text-text">Scan2Split</h1>
           <p className="text-xs text-text3 mt-1.5 font-medium">{t('auth.tagline')}</p>
         </div>
 
         <div className="glass rounded-2xl p-5 mb-5">
-          <h2 className="text-xl font-bold text-text mb-5 tracking-tight">{t('auth.login')}</h2>
+          <h2 className="text-xl font-semibold text-text mb-5 tracking-tight">{t('auth.login')}</h2>
           <Input label={t('auth.email')} placeholder={t('auth.email_ph')} value={email} onChange={v => { setEmail(v); setError('') }} type="email" />
           <Input label={t('auth.password')} placeholder="••••••••" value={password} onChange={v => { setPassword(v); setError('') }} type="password" />
 
           <div className="flex items-center justify-between mt-1 mb-4">
             <button type="button" onClick={() => setRememberMe(r => !r)} className="flex items-center gap-2 min-h-[44px]">
               <div className={`w-[22px] h-[22px] rounded-md border-[1.5px] flex items-center justify-center ${rememberMe ? 'bg-primary border-primary' : 'border-border2'}`}>
-                {rememberMe && <span className="text-white text-xs font-extrabold">✓</span>}
+                {rememberMe && <span className="text-white text-xs font-semibold">✓</span>}
               </div>
               <span className="text-[13px] text-text2 font-medium">{t('auth.remember_me')}</span>
             </button>

@@ -245,7 +245,7 @@ export default function StatsPage() {
             <Card>
               {owedList.length > 0 && (
                 <>
-                  <p className="text-[11px] font-bold text-text3 uppercase tracking-wider mb-3">✓ {t('stats.owed_to_me')}</p>
+                  <p className="text-[11px] font-semibold text-text3 uppercase tracking-wider mb-3">✓ {t('stats.owed_to_me')}</p>
                   {owedList.map((d, i) => (
                     <div key={i} className="flex justify-between py-1.5 border-b border-white/5 last:border-0">
                       <span className="text-sm text-text">{d.name}</span>
@@ -257,7 +257,7 @@ export default function StatsPage() {
               {owedList.length > 0 && oweList.length > 0 && <div className="h-px bg-white/5 my-3" />}
               {oweList.length > 0 && (
                 <>
-                  <p className="text-[11px] font-bold text-text3 uppercase tracking-wider mb-3">⚡ {t('stats.i_owe')}</p>
+                  <p className="text-[11px] font-semibold text-text3 uppercase tracking-wider mb-3">⚡ {t('stats.i_owe')}</p>
                   {oweList.map((d, i) => (
                     <div key={i} className="flex justify-between py-1.5 border-b border-white/5 last:border-0">
                       <span className="text-sm text-text">{d.name}</span>
@@ -401,7 +401,7 @@ export default function StatsPage() {
         {totalGroups === 0 && !isLoading && (
           <div className="flex flex-col items-center pt-20 text-center">
             <span className="text-5xl mb-4">📊</span>
-            <p className="text-lg font-bold text-text mb-2">{t('stats.no_data')}</p>
+            <p className="text-lg font-semibold text-text mb-2">{t('stats.no_data')}</p>
             <p className="text-sm text-text3 max-w-[260px] leading-relaxed">{t('stats.no_data_sub')}</p>
           </div>
         )}

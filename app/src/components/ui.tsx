@@ -398,7 +398,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface3, borderWidth: 1, borderColor: colors.glassBorder,
     alignItems: 'center', justifyContent: 'center',
   },
-  avatarExtraText: { fontFamily: fonts.semibold, fontSize: 9, color: colors.text3, fontWeight: '700' },
+  avatarExtraText: { fontFamily: fonts.semibold, fontSize: 9, color: colors.text3, },
 
   // Chip
   chip: {
@@ -408,8 +408,8 @@ const styles = StyleSheet.create({
     marginRight: 6, marginBottom: 6, backgroundColor: colors.surface2,
   },
   chipSelected: { borderColor: colors.accent, backgroundColor: colors.accentBg },
-  chipText: { fontFamily: fonts.medium, fontSize: 13, fontWeight: '500', color: colors.text2 },
-  chipTextSelected: { color: colors.accent2, fontWeight: '600' },
+  chipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.text2 },
+  chipTextSelected: { color: colors.accent2, fontFamily: fonts.semibold },
 
   // AmountInput
   amountWrap: {
@@ -418,9 +418,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, paddingHorizontal: 18, paddingVertical: 14, marginBottom: 14,
   },
   amountWrapFocused: { borderColor: colors.accent, backgroundColor: 'rgba(255,255,255,0.07)' },
-  amountSymbol: { fontFamily: fonts.regular, fontSize: 24, color: colors.text3, fontWeight: '300' },
-  amountInput: { flex: 1, fontSize: 36, fontWeight: '200', fontFamily: fonts.mono, color: colors.text },
-  amountCurrency: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent2, fontWeight: '700', letterSpacing: 0.5 },
+  amountSymbol: { fontFamily: fonts.regular, fontSize: 24, color: colors.text3, },
+  amountInput: { flex: 1, fontSize: 36, fontFamily: fonts.mono, color: colors.text },
+  amountCurrency: { fontFamily: fonts.semibold, fontSize: 15, color: colors.accent2, letterSpacing: 0.5 },
 });
 
 // ── Header styles ─────────────────────────────────────────────────────────────
@@ -440,9 +440,9 @@ const headerStyles = StyleSheet.create({
   },
   inner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 4 },
   right: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingBottom: 0 },
-  title: { fontFamily: fonts.semibold, fontSize: 30, fontWeight: '800', letterSpacing: -1.2, color: colors.text, marginTop: 10 },
+  title: { fontFamily: fonts.semibold, fontSize: 30, letterSpacing: -0.9, color: colors.text, marginTop: 10 },
   titleAccent: { color: colors.accent },
-  subtitle: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, flex: 1, fontWeight: '500', letterSpacing: 0.2 },
+  subtitle: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, flex: 1, letterSpacing: 0.2 },
   separator: { height: 1, marginTop: 16, backgroundColor: colors.glassBorder },
 });
 
@@ -461,6 +461,6 @@ const pillStyles = StyleSheet.create({
     ...shadows.accent,
   },
   icon: { fontFamily: fonts.regular, fontSize: 13 },
-  label: { fontFamily: fonts.semibold, fontSize: 13, fontWeight: '600', color: colors.text2 },
+  label: { fontFamily: fonts.semibold, fontSize: 13, color: colors.text2 },
   labelPrimary: { color: colors.accent2 },
 });

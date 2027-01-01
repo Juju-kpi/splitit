@@ -270,7 +270,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 6,
     borderRadius: 20, marginBottom: 24,
   },
-  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, fontWeight: '500' },
+  backText: { color: colors.text2, fontFamily: fonts.medium, fontSize: 12, },
   groupBadge: {
     flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: colors.accentBg,
@@ -278,9 +278,9 @@ const styles = StyleSheet.create({
     borderRadius: radius.md, padding: 12, marginBottom: 20,
   },
   groupBadgeEmoji: { fontFamily: fonts.regular, fontSize: 24 },
-  groupBadgeName: { fontFamily: fonts.semibold, fontSize: 15, fontWeight: '600', color: colors.text },
+  groupBadgeName: { fontFamily: fonts.semibold, fontSize: 15, color: colors.text },
   titleBlock: { marginBottom: 24 },
-  title: { fontFamily: fonts.semibold, fontSize: 22, fontWeight: '700', color: colors.text, marginBottom: 8 },
+  title: { fontFamily: fonts.semibold, fontSize: 22, color: colors.text, marginBottom: 8 },
   sub: { fontFamily: fonts.regular, fontSize: 13, color: colors.text3, lineHeight: 19 },
   memberList: { gap: 8, marginTop: 16, marginBottom: 8 },
   memberRow: {
@@ -293,7 +293,7 @@ const styles = StyleSheet.create({
     borderColor: colors.accent,
     backgroundColor: colors.accentBg,
   },
-  memberName: { flex: 1, fontFamily: fonts.medium, fontSize: 15, fontWeight: '500', color: colors.text },
+  memberName: { flex: 1, fontFamily: fonts.medium, fontSize: 15, color: colors.text },
   radio: {
     width: 22, height: 22, borderRadius: 11,
     borderWidth: 2, borderColor: colors.border2,
@@ -308,7 +308,7 @@ const styles = StyleSheet.create({
   },
   claimNoticeText: { fontFamily: fonts.regular, fontSize: 12, color: colors.green, lineHeight: 18 },
   skipBtn: { alignItems: 'center', paddingVertical: 16 },
-  skipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.accent2, fontWeight: '500', textAlign: 'center' },
+  skipText: { fontFamily: fonts.medium, fontSize: 13, color: colors.accent2, textAlign: 'center' },
   notice: {
     backgroundColor: colors.accentBg,
     borderWidth: 0.5, borderColor: 'rgba(255,255,255,0.2)',
