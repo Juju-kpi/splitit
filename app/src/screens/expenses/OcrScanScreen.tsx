@@ -42,18 +42,22 @@ export default function OcrScanScreen({ members, initialItems = [], initialImage
   const [activeMember, setActiveMember] = useState<string>(members[0]?.id || '');
   const [corrections, setCorrections] = useState<LocalItem[]>([]);
 
-  async function pickAndScan() {
-    const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) {
-      const gallery = await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!gallery.granted) { Alert.alert(t('expense_flow.perm_title'), t('expense_flow.perm_msg')); return; }
+  async function pickAndScan(source: 'camera' | 'gallery') {
+    const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.85, allowsEditing: true };
+    let result: ImagePicker.ImagePickerResult;
+    try {
+      if (source === 'camera') {
+        const perm = await ImagePicker.requestCameraPermissionsAsync();
+        if (!perm.granted) { Alert.alert(t('expense_flow.perm_title'), t('expense_flow.perm_msg')); return; }
+        result = await ImagePicker.launchCameraAsync(options);
+      } else {
+        // Le selecteur de photos du systeme ne demande aucune autorisation.
+        result = await ImagePicker.launchImageLibraryAsync(options);
+      }
+    } catch {
+      Alert.alert(t('common.error'), t('expense_flow.perm_msg'));
+      return;
     }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ImagePicker.MediaTypeOptions.Images,
-      quality: 0.85,
-      allowsEditing: true,
-    });
 
     if (result.canceled || !result.assets[0]) return;
     const uri = result.assets[0].uri;
@@ -150,11 +154,17 @@ export default function OcrScanScreen({ members, initialItems = [], initialImage
     return (
       <View style={styles.pickContainer}>
         <Notice text={t('expense_flow.pick_notice')} />
-        <TouchableOpacity style={styles.uploadZone} onPress={pickAndScan} activeOpacity={0.8}>
+        <TouchableOpacity style={styles.uploadZone} onPress={() => pickAndScan('camera')} activeOpacity={0.8}>
           <Text style={styles.uploadIcon}>📷</Text>
           <Text style={styles.uploadTitle}>{t('expense_flow.take_photo')}</Text>
           <Text style={styles.uploadSub}>{t('expense_flow.photo_sub')}</Text>
         </TouchableOpacity>
+        <Button
+          label={t('expense_flow.from_gallery')}
+          variant="ghost"
+          onPress={() => pickAndScan('gallery')}
+          style={{ marginTop: 12 }}
+        />
       </View>
     );
   }

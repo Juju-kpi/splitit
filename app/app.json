@@ -55,7 +55,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Pour importer une photo de ticket"
+          "photosPermission": "Pour importer une photo de ticket",
+          "cameraPermission": "Pour photographier un ticket de caisse"
         }
       ],
       "expo-localization",

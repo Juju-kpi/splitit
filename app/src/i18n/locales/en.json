@@ -507,6 +507,7 @@
     "pick_notice": "The scan reads the items on the receipt automatically. You can correct every line, and your corrections improve the model!",
     "take_photo": "Photograph the receipt",
     "photo_sub": "JPG, PNG · Free OCR",
+    "from_gallery": "Choose from gallery",
     "tick_for": "Tick for",
     "fix_notice": "Correcting an item improves the OCR model. Thank you!",
     "confidence": "{{pct}}% confidence",

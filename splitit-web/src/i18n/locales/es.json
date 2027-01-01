@@ -507,6 +507,7 @@
     "pick_notice": "El escaneo extrae automáticamente los artículos del ticket. Puedes corregir cada línea, ¡y tus correcciones mejoran el modelo!",
     "take_photo": "Fotografiar el ticket",
     "photo_sub": "JPG, PNG · OCR gratis",
+    "from_gallery": "Elegir de la galería",
     "tick_for": "Marcar para",
     "fix_notice": "Corregir un artículo mejora el modelo OCR. ¡Gracias!",
     "confidence": "{{pct}} % de confianza",

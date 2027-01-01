@@ -2,7 +2,7 @@
 // src/components/OcrScan.tsx
 // Port de app/src/screens/expenses/OcrScanScreen.tsx :
 // photo → analyse → on choisit une personne et on coche ce qu'elle a pris.
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { Check, Pencil, Trash2, Camera } from 'lucide-react'
 import { ocrApi } from '@/lib/api'
 import { Alert } from '@/components/AlertHost'
@@ -24,7 +24,6 @@ export function OcrScan({ members, initialItems = [], initialImageUrl, onComplet
 }) {
   const fmt = useFormatMoney()
   const t = useT()
-  const fileRef = useRef<HTMLInputElement>(null)
   const [phase, setPhase] = useState<'pick' | 'scanning' | 'review'>(initialItems.length > 0 ? 'review' : 'pick')
   const [scanStatus, setScanStatus] = useState(t('expense_flow.initializing'))
   const [items, setItems] = useState<OcrItemLocal[]>(initialItems)
@@ -33,6 +32,7 @@ export function OcrScan({ members, initialItems = [], initialImageUrl, onComplet
 
   async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0]
+    e.target.value = ''
     if (!file) return
     setPhase('scanning')
     const steps = ['step_crop', 'step_load', 'step_text', 'step_items', 'step_fix']
@@ -53,7 +53,6 @@ export function OcrScan({ members, initialItems = [], initialImageUrl, onComplet
       setPhase('pick')
     } finally {
       clearInterval(interval)
-      if (fileRef.current) fileRef.current.value = ''
     }
   }
 
@@ -93,8 +92,14 @@ export function OcrScan({ members, initialItems = [], initialImageUrl, onComplet
           <Camera size={34} strokeWidth={1.5} className="mx-auto text-text2 mb-3" />
           <span className="block text-base font-semibold text-text">{t('expense_flow.take_photo')}</span>
           <span className="block text-[13px] text-text3 mt-1">{t('expense_flow.photo_sub')}</span>
-          <input ref={fileRef} type="file" accept="image/*" onChange={handleFile}
+          {/* capture : ouvre directement l'appareil photo sur telephone */}
+          <input type="file" accept="image/*" capture="environment" onChange={handleFile}
             aria-label={t('expense_flow.take_photo')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
+        </label>
+        <label className="block relative mt-3 rounded-2xl bg-surface2 min-h-[52px] flex items-center justify-center text-[15px] font-semibold text-text2 cursor-pointer hover:bg-surface3 transition-colors">
+          {t('expense_flow.from_gallery')}
+          <input type="file" accept="image/*" onChange={handleFile}
+            aria-label={t('expense_flow.from_gallery')} className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
         </label>
       </div>
     )

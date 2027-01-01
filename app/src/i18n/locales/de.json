@@ -507,6 +507,7 @@
     "pick_notice": "Der Scan liest die Artikel automatisch aus. Du kannst jede Zeile korrigieren, und deine Korrekturen verbessern das Modell!",
     "take_photo": "Beleg fotografieren",
     "photo_sub": "JPG, PNG · Kostenlose OCR",
+    "from_gallery": "Aus der Galerie wählen",
     "tick_for": "Abhaken für",
     "fix_notice": "Jede Korrektur verbessert das OCR-Modell. Danke!",
     "confidence": "{{pct}} % sicher",

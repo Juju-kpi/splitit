@@ -507,6 +507,7 @@
     "pick_notice": "La scansione estrae automaticamente le voci dello scontrino. Puoi correggere ogni riga, e le tue correzioni migliorano il modello!",
     "take_photo": "Fotografa lo scontrino",
     "photo_sub": "JPG, PNG · OCR gratuito",
+    "from_gallery": "Scegli dalla galleria",
     "tick_for": "Segna per",
     "fix_notice": "Correggere una voce migliora il modello OCR. Grazie!",
     "confidence": "{{pct}}% affidabilità",
