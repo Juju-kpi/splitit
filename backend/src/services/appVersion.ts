@@ -13,7 +13,7 @@
 //   APP_UPDATE_NOTES    une phrase affichee dans le message
 
 /** A relever seulement quand la version est visible sur le Play Store. */
-export const PUBLISHED_VERSION = '1.4.1';
+export const PUBLISHED_VERSION = '1.5.0';
 
 export type VersionVerdict = 'ok' | 'update-available' | 'update-required';
 
