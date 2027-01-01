@@ -7,6 +7,7 @@
 //   - Les codes d'invitation sont désormais comparés sans tenir compte de la casse
 
 import { Router, Response } from 'express';
+import crypto from 'crypto';
 import { z } from 'zod';
 import { prisma } from '../db';
 import { AuthRequest } from '../middleware/auth';
@@ -260,6 +261,23 @@ router.post('/:id/members', async (req: AuthRequest, res: Response) => {
     },
   });
   res.status(201).json({ data: member });
+});
+
+// ── POST /api/groups/:id/invite-code ──────────────────────────────────────
+// Remplace le code d'invitation : l'ancien cesse aussitot de fonctionner.
+// Sert quand un code a trop circule, ou qu'un ancien membre ne doit pas revenir.
+router.post('/:id/invite-code', async (req: AuthRequest, res: Response) => {
+  const me = await prisma.groupMember.findFirst({
+    where: { groupId: req.params.id, userId: req.userId },
+  });
+  if (!me) return res.status(403).json({ error: 'Not a member' });
+
+  const group = await prisma.group.update({
+    where: { id: req.params.id },
+    data: { inviteCode: crypto.randomBytes(12).toString('hex') },
+    select: { inviteCode: true },
+  });
+  res.json({ data: group });
 });
 
 // ── NOUVEAU : POST /api/groups/:id/leave ──────────────────────────────────

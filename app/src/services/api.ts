@@ -154,6 +154,9 @@ export const groupsApi = {
   join: (inviteCode: string, displayName: string, claimMemberId?: string) =>
     api.post(`/groups/join/${inviteCode}`, { displayName, claimMemberId }).then(r => r.data.data),
 
+  // Nouveau code d'invitation ; l'ancien ne fonctionne plus.
+  renewInviteCode: (groupId: string) =>
+    api.post(`/groups/${groupId}/invite-code`).then(r => r.data.data),
   addMember: (groupId: string, displayName: string) =>
     api.post(`/groups/${groupId}/members`, { displayName }).then(r => r.data.data),
 

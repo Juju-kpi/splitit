@@ -79,10 +79,11 @@ export async function runTrainingPipeline(
   }
   if (totalCount === 0) return { ran: false, reason: 'No corrections yet.' };
 
-  const all: Correction[] = await prisma.ocrCorrection.findMany({
+  const rows = await prisma.ocrCorrection.findMany({
     orderBy: { createdAt: 'asc' },
-    select: { id: true, ocrRaw: true, ocrPriceRaw: true, correctedName: true, correctedPrice: true, vendorHint: true },
+    select: { id: true, ocrRaw: true, ocrPriceRaw: true, correctedName: true, correctedPrice: true, vendorHint: true, deviceId: true },
   });
+  const all: Correction[] = rows.map(({ deviceId, ...c }) => ({ ...c, contributor: deviceId }));
 
   // Deterministic train/holdout split.
   const holdoutMax = Math.floor(HOLDOUT_RATIO * 100);

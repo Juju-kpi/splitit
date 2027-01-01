@@ -23,6 +23,7 @@ function MembersInner() {
   const isIdentify = params.get('mode') === 'identify'
   const [name, setName] = useState('')
   const [leaving, setLeaving] = useState(false)
+  const [renewing, setRenewing] = useState(false)
   const [adding, setAdding] = useState(false)
 
   const { data: group, isLoading } = useQuery({
@@ -84,6 +85,27 @@ function MembersInner() {
     ])
   }
 
+  // ── Changer le code d'invitation ─────────────────────────────────────────
+  async function runRenew() {
+    setRenewing(true)
+    try {
+      await groupsApi.renewInviteCode(groupId)
+      await qc.invalidateQueries({ queryKey: ['group', groupId] })
+      Alert.alert(t('groups.renew_section'), t('groups.renew_done'))
+    } catch {
+      Alert.alert(t('common.error'), t('groups.renew_error'))
+    } finally {
+      setRenewing(false)
+    }
+  }
+
+  function handleRenew() {
+    Alert.alert(t('groups.renew_code'), t('groups.renew_confirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('groups.renew_code'), style: 'destructive', onPress: runRenew },
+    ])
+  }
+
   if (isLoading || !group) return <FullScreenSpinner />
   const members: any[] = group.members || []
 
@@ -142,6 +164,9 @@ function MembersInner() {
               </Card>
             )}
             <Notice variant="amber" text={t('groups.invite_notice')} />
+            <SectionLabel label={t('groups.renew_section')} />
+            <p className="text-xs text-text3 mb-3 leading-relaxed">{t('groups.renew_hint')}</p>
+            <Button label={t('groups.renew_code')} variant="ghost" onClick={handleRenew} loading={renewing} />
             <SectionLabel label={t('groups.leave_section')} />
             <p className="text-xs text-text3 mb-3 leading-relaxed">{t('groups.leave_hint')}</p>
             <Button label={t('groups.leave')} variant="danger" onClick={handleLeave} loading={leaving} />

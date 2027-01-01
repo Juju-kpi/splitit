@@ -8,6 +8,9 @@ import { normalizeKey, normalizeVendor, similarity, sanitizePrice, lookupKey } f
 export const FUZZY_THRESHOLD    = Number(process.env.OCR_FUZZY_THRESHOLD ?? 0.88);
 export const MIN_APPLY_CONFIDENCE = Number(process.env.OCR_MIN_APPLY_CONFIDENCE ?? 0.6);
 export const MIN_SUPPORT         = Number(process.env.OCR_MIN_SUPPORT ?? 2);
+// Une regle s'applique a tout le monde : il faut que plusieurs comptes aient
+// fait la meme correction, sinon un seul pourrait fausser les scans des autres.
+export const MIN_CONTRIBUTORS    = Number(process.env.OCR_MIN_CONTRIBUTORS ?? 2);
 export const MIN_CONFIDENCE      = Number(process.env.OCR_MIN_CONFIDENCE ?? 0.6);
 export const PRICE_STABILITY     = Number(process.env.OCR_PRICE_STABILITY ?? 0.02);
 
@@ -29,6 +32,8 @@ export interface Correction {
   correctedName: string;
   correctedPrice: number;
   vendorHint: string | null;
+  /** Empreinte du compte. Absente des corrections anterieures a cette regle. */
+  contributor?: string | null;
 }
 
 function better(a: Rule | null, b: Rule): Rule {
@@ -69,6 +74,7 @@ export function buildRules(corrections: Correction[]): Rule[] {
   interface Cluster {
     keyCounts: Map<string, number>; // variant -> occurrences (to pick canonical)
     names: Map<string, number>;
+    authors: Map<string, Set<string>>; // nom corrige -> comptes distincts
     prices: number[];
     total: number;
   }
@@ -88,11 +94,14 @@ export function buildRules(corrections: Correction[]): Rule[] {
       if (s >= bestScore) { target = cl; bestScore = s; }
     }
     if (!target) {
-      target = { keyCounts: new Map(), names: new Map(), prices: [], total: 0 };
+      target = { keyCounts: new Map(), names: new Map(), authors: new Map(), prices: [], total: 0 };
       clusters.push(target);
     }
     target.keyCounts.set(keyNorm, (target.keyCounts.get(keyNorm) ?? 0) + 1);
     target.names.set(c.correctedName, (target.names.get(c.correctedName) ?? 0) + 1);
+    const authors = target.authors.get(c.correctedName) ?? new Set<string>();
+    authors.add(c.contributor ?? `ancienne:${c.id}`);
+    target.authors.set(c.correctedName, authors);
     if (isFinite(c.correctedPrice) && c.correctedPrice > 0) target.prices.push(c.correctedPrice);
     target.total++;
   };
@@ -112,6 +121,7 @@ export function buildRules(corrections: Correction[]): Rule[] {
       for (const [name, count] of cl.names) if (count > topCount) { topName = name; topCount = count; }
       const confidence = topCount / cl.total;
       if (cl.total < MIN_SUPPORT || confidence < MIN_CONFIDENCE) continue;
+      if ((cl.authors.get(topName)?.size ?? 0) < MIN_CONTRIBUTORS) continue;
 
       let priceHint: number | null = null;
       if (cl.prices.length >= Math.max(2, MIN_SUPPORT)) {

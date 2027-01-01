@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { prisma } from '../db';
 import { AuthRequest } from '../middleware/auth';
 import { sendPushNotification } from '../services/notifications';
+import { canonicalReceiptUrl, deleteReceiptImage, signReceiptUrl } from '../services/storage';
 import {
   Share, ItemInput, toCents, splitEqually, splitItemized,
   normalizeCustomShares, normalizePayments,
@@ -88,6 +89,27 @@ function primaryPayer(payments: { memberId: string; amount: number }[]): string 
   return payments.reduce((best, p) => (p.amount > best.amount ? p : best), payments[0]).memberId;
 }
 
+// Les membres cites doivent appartenir au groupe : sinon on pourrait endetter,
+// et lire le nom, d'une personne d'un autre groupe.
+async function membersBelongToGroup(groupId: string, d: {
+  paidByMemberId?: string;
+  payments?: { memberId?: string }[];
+  splitMemberIds?: string[];
+  customSplits?: { memberId?: string }[];
+  items?: { assignedToMemberIds?: string[] }[];
+}): Promise<boolean> {
+  const ids = new Set<string>([
+    ...(d.paidByMemberId ? [d.paidByMemberId] : []),
+    ...(d.payments ?? []).map(p => p.memberId!),
+    ...(d.splitMemberIds ?? []),
+    ...(d.customSplits ?? []).map(s => s.memberId!),
+    ...(d.items ?? []).flatMap(i => i.assignedToMemberIds ?? []),
+  ]);
+  if (ids.size === 0) return true;
+  const found = await prisma.groupMember.count({ where: { groupId, id: { in: [...ids] } } });
+  return found === ids.size;
+}
+
 // Mise a jour ligne par ligne : un deleteMany + createMany remettrait
 // settled / settledAt a zero et ferait reapparaitre des dettes deja reglees.
 async function applyShares(expenseId: string, shares: Share[]): Promise<void> {
@@ -158,6 +180,10 @@ router.post('/', async (req: AuthRequest, res: Response) => {
   });
   if (!membership) return res.status(403).json({ error: 'Not a group member' });
 
+  if (!(await membersBelongToGroup(d.groupId, d))) {
+    return res.status(400).json({ error: 'Unknown member in this group' });
+  }
+
   // Sans somme exacte, le payeur reste crediteur de quelques centimes.
   const payments = normalizePayments(d.totalAmount, resolvePayments(d));
   if (!payments) {
@@ -194,7 +220,7 @@ router.post('/', async (req: AuthRequest, res: Response) => {
       currency: d.currency,
       paidByMemberId,
       splitType: d.splitType as any,
-      receiptImageUrl: d.receiptImageUrl,
+      receiptImageUrl: canonicalReceiptUrl(d.receiptImageUrl, req.userId!),
       ocrConfidence: d.ocrConfidence,
       isComplete,
       payments: { create: payments },
@@ -248,7 +274,7 @@ router.get('/:id', async (req: AuthRequest, res: Response) => {
   });
   if (!membership) return res.status(403).json({ error: 'Forbidden' });
 
-  res.json({ data: expense });
+  res.json({ data: { ...expense, receiptImageUrl: await signReceiptUrl(expense.receiptImageUrl) } });
 });
 
 // ── DELETE /api/expenses/:id ──────────────────────────────────────────────
@@ -262,6 +288,10 @@ router.delete('/:id', async (req: AuthRequest, res: Response) => {
   if (!membership) return res.status(403).json({ error: 'Forbidden' });
 
   await prisma.expense.delete({ where: { id: req.params.id } });
+  if (expense.receiptImageUrl) {
+    const stillUsed = await prisma.expense.count({ where: { receiptImageUrl: expense.receiptImageUrl } });
+    if (stillUsed === 0) await deleteReceiptImage(expense.receiptImageUrl);
+  }
   res.json({ data: { ok: true } });
 });
 
@@ -366,6 +396,9 @@ router.put('/:id', async (req: AuthRequest, res: Response) => {
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
 
   const d = parsed.data;
+  if (!(await membersBelongToGroup(expense.groupId, d))) {
+    return res.status(400).json({ error: 'Unknown member in this group' });
+  }
   const totalAmount = d.totalAmount ?? expense.totalAmount;
   const splitType = d.splitType ?? expense.splitType;
 
@@ -491,6 +524,10 @@ router.put('/:id/items', async (req: AuthRequest, res: Response) => {
 
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
+
+  if (!(await membersBelongToGroup(expense.groupId, parsed.data))) {
+    return res.status(400).json({ error: 'Unknown member in this group' });
+  }
 
   const { items, payments, description } = parsed.data;
   const totalAmount = parsed.data.totalAmount ?? expense.totalAmount;

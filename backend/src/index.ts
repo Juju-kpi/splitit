@@ -3,6 +3,8 @@
 
 import 'dotenv/config';
 import express from 'express';
+// Transmet les erreurs des routes async a errorHandler (Express 4 ne le fait pas).
+import 'express-async-errors';
 import cors from 'cors';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
@@ -15,6 +17,7 @@ import ocrRouter, { adminRouter as ocrAdminRouter } from './routes/ocr';
 import usersRouter from './routes/users';
 import settlementsRouter from './routes/settlements';
 import { authenticate } from './middleware/auth';
+import { errorHandler } from './middleware/errors';
 import { prisma } from './db';
 import { computeBalances } from './services/balances';
 import { logMailConfig } from './services/mail';
@@ -38,7 +41,7 @@ app.use(cors({
 app.use('/api/auth', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }));
 app.use('/api', rateLimit({ windowMs: 60 * 1000, max: 200 }));
 
-app.use(express.json({ limit: '10mb' }));
+app.use(express.json({ limit: '1mb' }));
 
 // Public routes
 app.use('/api/auth', authRouter);
@@ -72,6 +75,13 @@ app.get('/health', (_, res) => res.json({
   ts: new Date(),
   commit: (process.env.RENDER_GIT_COMMIT || 'local').slice(0, 7),
 }));
+
+app.use(errorHandler);
+
+// Une promesse oubliee ne doit pas arreter le service.
+process.on('unhandledRejection', reason => {
+  console.error('[Error] promesse rejetee sans gestionnaire :', reason);
+});
 
 // Nightly OCR training pipeline (2am)
 cron.schedule('0 2 * * *', async () => {

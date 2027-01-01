@@ -30,6 +30,7 @@ export default function GroupMembersScreen() {
   const [newName, setNewName] = useState('');
   const [adding, setAdding] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [renewing, setRenewing] = useState(false);
 
   const { data: group, isLoading } = useQuery({
     queryKey: ['group', groupId],
@@ -93,6 +94,27 @@ export default function GroupMembersScreen() {
     Alert.alert(t('groups.leave'), t('groups.leave_confirm', { name: group?.name || '' }), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('groups.leave'), style: 'destructive', onPress: () => runLeave(false) },
+    ]);
+  }
+
+  // ── Changer le code d'invitation ─────────────────────────────────────────
+  async function runRenew() {
+    setRenewing(true);
+    try {
+      await groupsApi.renewInviteCode(groupId);
+      await qc.invalidateQueries({ queryKey: ['group', groupId] });
+      Alert.alert(t('groups.renew_section'), t('groups.renew_done'));
+    } catch {
+      Alert.alert(t('common.error'), t('groups.renew_error'));
+    } finally {
+      setRenewing(false);
+    }
+  }
+
+  function handleRenew() {
+    Alert.alert(t('groups.renew_code'), t('groups.renew_confirm'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('groups.renew_code'), style: 'destructive', onPress: runRenew },
     ]);
   }
 
@@ -224,6 +246,10 @@ export default function GroupMembersScreen() {
               variant="amber"
               text={t('groups.invite_notice')}
             />
+
+            <Text style={styles.sectionLabel}>{t('groups.renew_section')}</Text>
+            <Text style={styles.dangerHint}>{t('groups.renew_hint')}</Text>
+            <Button label={t('groups.renew_code')} variant="ghost" onPress={handleRenew} loading={renewing} />
 
             {/* ── Quitter le groupe ───────────────────────────────────── */}
             <View style={styles.dangerZone}>

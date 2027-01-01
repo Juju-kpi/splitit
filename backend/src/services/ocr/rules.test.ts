@@ -60,3 +60,11 @@ assert(metrics.precisionPrice === 1, 'price accuracy = 100% on holdout (incl. OC
 
 console.log(`\n${failed === 0 ? '✅' : '❌'} ${passed} passed, ${failed} failed\n`);
 process.exit(failed === 0 ? 0 : 1);
+
+// Un seul compte ne peut pas imposer une regle a tout le monde.
+const spam = (contributors: (string | null)[]): Correction[] => contributors.map((contributor, i) => ({
+  id: `s${i}`, ocrRaw: 'Espresso', ocrPriceRaw: '3.00', correctedName: 'Arnaque', correctedPrice: 3, vendorHint: null, contributor,
+}));
+if (buildRules(spam(['u1', 'u1', 'u1', 'u1'])).length !== 0) throw new Error('un compte seul ne doit pas creer de regle');
+if (buildRules(spam(['u1', 'u2'])).length !== 1) throw new Error('deux comptes doivent creer la regle');
+if (buildRules(spam([null, null])).length !== 1) throw new Error('les corrections anterieures restent valables');

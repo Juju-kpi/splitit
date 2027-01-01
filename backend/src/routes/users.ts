@@ -6,9 +6,15 @@ import { Router, Response } from 'express';
 import { z } from 'zod';
 import { prisma } from '../db';
 import { AuthRequest } from '../middleware/auth';
+import { isExpoToken, isTrustedWebSubscription } from '../services/notifications';
 import { sendEmail, activeTransport, canSendToAnyRecipient } from '../services/mail';
 
 const router = Router();
+
+/** Les noms saisis par d'autres membres finissent dans un e-mail HTML. */
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+}
 
 // ── Resend (HTTP API, fonctionne sur Render) ──────────────────────────────
 // Variable d'environnement requise : RESEND_API_KEY
@@ -66,8 +72,8 @@ router.patch('/profile', async (req: AuthRequest, res: Response) => {
 // l'autre plateforme quand le même compte est utilisé des deux côtés.
 router.patch('/notification-prefs', async (req: AuthRequest, res: Response) => {
   const schema = z.object({
-    pushToken: z.string().nullable().optional(),
-    webPushToken: z.string().nullable().optional(),
+    pushToken: z.string().max(200).refine(isExpoToken, 'Invalid push token').nullable().optional(),
+    webPushToken: z.string().max(2000).refine(isTrustedWebSubscription, 'Invalid push subscription').nullable().optional(),
     notifExpense: z.boolean(),
     notifReminder: z.boolean(),
   });
@@ -178,7 +184,7 @@ router.post('/export', async (req: AuthRequest, res: Response) => {
 
     const expensesHtml = gm.group.expenses.slice(0, 10).map(e =>
       `<tr>
-        <td style="padding:6px 8px;border-bottom:1px solid #eee">${e.description}</td>
+        <td style="padding:6px 8px;border-bottom:1px solid #eee">${escapeHtml(e.description)}</td>
         <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${e.totalAmount.toFixed(2)} ${currency}</td>
         <td style="padding:6px 8px;border-bottom:1px solid #eee;color:#666">${new Date(e.createdAt).toLocaleDateString('fr-CH')}</td>
       </tr>`
@@ -187,7 +193,7 @@ router.post('/export', async (req: AuthRequest, res: Response) => {
     return `
       <div style="margin-bottom:32px;border:1px solid #e5e7eb;border-radius:8px;overflow:hidden">
         <div style="background:#0D1128;color:white;padding:12px 16px">
-          <strong>${gm.group.emoji} ${gm.group.name}</strong>
+          <strong>${escapeHtml(gm.group.emoji)} ${escapeHtml(gm.group.name)}</strong>
           <span style="float:right;opacity:0.7">${gm.group._count.members} membres</span>
         </div>
         <div style="padding:12px 16px;background:#f9fafb">
@@ -210,7 +216,7 @@ router.post('/export', async (req: AuthRequest, res: Response) => {
 <body style="font-family:sans-serif;color:#111;max-width:700px;margin:0 auto;padding:32px">
   <div style="background:#0D1128;color:white;padding:24px;border-radius:12px;margin-bottom:32px">
     <h1 style="margin:0;font-size:24px">Scan2Split — Export de données</h1>
-    <p style="margin:8px 0 0;opacity:0.7">Généré le ${new Date().toLocaleDateString('fr-CH')} pour ${user.username}</p>
+    <p style="margin:8px 0 0;opacity:0.7">Généré le ${new Date().toLocaleDateString('fr-CH')} pour ${escapeHtml(user.username)}</p>
   </div>
   <div style="background:#f3f4f6;border-radius:8px;padding:16px;margin-bottom:32px">
     <span style="margin-right:32px"><small style="color:#666;display:block">Total dépensé (ma part)</small><span style="font-size:28px;font-weight:300">${totalSpent.toFixed(2)} ${currency}</span></span>

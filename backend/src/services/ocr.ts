@@ -131,14 +131,28 @@ Rules:
 // than Pixtral on complex receipts but works offline.
 async function runTesseract(imageBuffer: Buffer): Promise<OcrResult> {
   const Tesseract = await import('tesseract.js');
-  const worker = await Tesseract.createWorker('fra+eng+deu+ita', 1, {
-    logger: () => {}, // silence progress logs
-  });
 
-  const { data } = await worker.recognize(imageBuffer);
-  await worker.terminate();
+  // Sans errorHandler, une image illisible leve une exception hors de la requete
+  // et arrete tout le serveur. Et si le moteur ne demarre pas, createWorker ne
+  // repond jamais : l'erreur recue ici fait echouer l'attente.
+  let fail!: (e: Error) => void;
+  const failure = new Promise<never>((_, reject) => { fail = reject; });
+  failure.catch(() => {}); // deja traitee par les courses ci-dessous
 
-  return parseReceiptText(data.text, data.confidence / 100);
+  const worker = await Promise.race([
+    Tesseract.createWorker('fra+eng+deu+ita', 1, {
+      logger: () => {}, // silence progress logs
+      errorHandler: (e: unknown) => fail(new Error(`Tesseract: ${e}`)),
+    }),
+    failure,
+  ]);
+
+  try {
+    const { data } = await Promise.race([worker.recognize(imageBuffer), failure]);
+    return parseReceiptText(data.text, data.confidence / 100);
+  } finally {
+    await worker.terminate();
+  }
 }
 
 // ─── Receipt text parser (Tesseract output) ────────────────────────────────

@@ -1,12 +1,14 @@
 // backend/src/routes/ocr.ts
 import { Router, Response } from 'express';
 import multer from 'multer';
+import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import { prisma } from '../db';
 import { AuthRequest } from '../middleware/auth';
 import { processReceiptImage } from '../services/ocr';
-import { uploadReceiptImage } from '../services/storage';
+import { detectImageType, uploadReceiptImage } from '../services/storage';
 import { runTrainingPipeline, rollbackToPreviousVersion } from '../services/trainingPipeline';
+import { hashToken } from '../services/tokens';
 import { promoteModel } from '../services/modelGovernance';
 
 const router = Router();
@@ -41,17 +43,27 @@ function requireAdmin(req: AuthRequest, res: Response): boolean {
   return true;
 }
 
+// Un scan coute un appel payant et jusqu'a 8 s de calcul : limite par compte.
+const scanLimiter = rateLimit({
+  windowMs: 5 * 60 * 1000,
+  max: 20,
+  keyGenerator: req => (req as AuthRequest).userId!,
+  message: { error: 'Too many scans, please try again in a few minutes' },
+});
+
 // POST /api/ocr/scan — upload receipt image, returns parsed items
-router.post('/scan', upload.single('receipt'), async (req: AuthRequest, res: Response) => {
+router.post('/scan', scanLimiter, upload.single('receipt'), async (req: AuthRequest, res: Response) => {
   if (!req.file) return res.status(400).json({ error: 'No image provided' });
+  const imageType = detectImageType(req.file.buffer);
+  if (!imageType) return res.status(415).json({ error: 'Unsupported image format (JPEG, PNG or WebP only)' });
 
   try {
-    const result = await processReceiptImage(req.file.buffer);
+    const result = await processReceiptImage(req.file.buffer, imageType);
 
     // Upload image to Supabase Storage for later reference
     let imageUrl: string | undefined;
     try {
-      imageUrl = await uploadReceiptImage(req.file.buffer, req.file.mimetype, req.userId!);
+      imageUrl = await uploadReceiptImage(req.file.buffer, imageType, req.userId!);
     } catch (e) {
       console.warn('[OCR] Storage upload failed, continuing without:', e);
     }
@@ -67,14 +79,13 @@ router.post('/scan', upload.single('receipt'), async (req: AuthRequest, res: Res
 router.post('/correction', async (req: AuthRequest, res: Response) => {
   const schema = z.object({
     receiptId: z.string().optional(),
-    ocrRaw: z.string(),
-    ocrPriceRaw: z.string(),
-    correctedName: z.string(),
+    ocrRaw: z.string().max(300),
+    ocrPriceRaw: z.string().max(50),
+    correctedName: z.string().max(200),
     correctedPrice: z.number(),
     confidence: z.number().min(0).max(1),
-    vendorHint: z.string().optional(),
-    deviceId: z.string().optional(),
-    appVersion: z.string().optional(),
+    vendorHint: z.string().max(120).optional(),
+    appVersion: z.string().max(40).optional(),
   });
 
   const parsed = schema.safeParse(req.body);
@@ -87,7 +98,10 @@ router.post('/correction', async (req: AuthRequest, res: Response) => {
     return res.json({ data: { saved: false, reason: 'no_change' } });
   }
 
-  const correction = await prisma.ocrCorrection.create({ data: parsed.data as any });
+  const correction = await prisma.ocrCorrection.create({
+    // deviceId porte l'empreinte du compte, jamais une valeur envoyee par le client.
+    data: { ...parsed.data, deviceId: hashToken(`ocr:${req.userId}`) } as any,
+  });
 
   // Return updated stats for UI feedback
   const totalCorrections = await prisma.ocrCorrection.count();

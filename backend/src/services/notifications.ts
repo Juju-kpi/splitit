@@ -33,12 +33,30 @@ export type PushPayload = {
   data?: Record<string, any>;
 };
 
-function isExpoToken(token: string): boolean {
+export function isExpoToken(token: string): boolean {
   return token.startsWith('ExponentPushToken[') || token.startsWith('ExpoPushToken[');
 }
 
 function isWebSubscription(token: string): boolean {
   return token.trim().startsWith('{');
+}
+
+// Le serveur envoie une requete a l'adresse de l'abonnement : on n'accepte que
+// les services de notification des navigateurs, sinon un compte pourrait lui
+// faire appeler n'importe quelle adresse.
+const PUSH_HOSTS = [
+  'fcm.googleapis.com', 'android.googleapis.com', 'jmt17.google.com',
+  'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com',
+];
+
+export function isTrustedWebSubscription(raw: string): boolean {
+  try {
+    const url = new URL(JSON.parse(raw).endpoint);
+    return url.protocol === 'https:' && url.port === ''
+      && PUSH_HOSTS.some(h => url.hostname === h || url.hostname.endsWith(`.${h}`));
+  } catch {
+    return false;
+  }
 }
 
 // Sépare une liste mixte mobile+web en deux files (basé sur le format du
@@ -138,7 +156,7 @@ export async function sendPushNotification(tokens: string[], payload: PushPayloa
     if (!token) continue;
     if (isExpoToken(token)) {
       expoTokens.push(token);
-    } else if (isWebSubscription(token)) {
+    } else if (isWebSubscription(token) && isTrustedWebSubscription(token)) {
       webSubscriptions.push(token);
     } else {
       console.warn('[Push] Token de format inconnu ignoré:', token.slice(0, 30));
