@@ -7,11 +7,15 @@
 //   - Step 4 : who_paid — multi-payeurs
 //   - Step 5 : summary — résumé + confirmation
 //   - Edit mode : si ?expenseId=&edit=true, pré-remplit depuis l'API
-import { useState, useEffect, useMemo, Suspense, useRef } from 'react'
+import { useState, useEffect, useMemo, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { groupsApi, expensesApi, ocrApi } from '@/lib/api'
+import { groupsApi, expensesApi } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
+import { Camera, PenLine, Pencil, Trash2 } from 'lucide-react'
+import { Alert } from '@/components/AlertHost'
+import { OcrScan, OcrItemLocal } from '@/components/OcrScan'
+import { useT, useFormatMoney, useCurrency } from '@/store/langStore'
 import { Avatar, Button, Input, Chip, FullScreenSpinner, Notice, SectionLabel } from '@/components/ui'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -20,20 +24,14 @@ type SplitMode = 'equal' | 'custom'
 
 interface PayerEntry { memberId: string; amount: string }
 
-interface OcrItemLocal {
-  id: string; name: string; price: number
-  ocrRaw?: string; ocrPriceRaw?: string; confidence?: number
-  corrected: boolean; assignedTo: string[]
-  editName: string; editPrice: string; editing: boolean
-}
-
 // ── Step header ───────────────────────────────────────────────────────────────
 function StepHeader({ title, onBack }: { title: string; onBack: () => void }) {
+  const t = useT()
   return (
     <div className="px-5 pt-[max(env(safe-area-inset-top),28px)] pb-4 sticky top-0 z-20 glass border-b border-white/5 mb-1">
       <div className="flex items-center gap-3">
         <button onClick={onBack} className="bg-surface2 px-3 py-1.5 rounded-full text-xs font-medium text-text2 shrink-0 hover:bg-surface3 transition-colors">
-          ← Retour
+          {t('common.back')}
         </button>
         <h1 className="text-base font-bold text-text truncate">{title}</h1>
       </div>
@@ -42,11 +40,13 @@ function StepHeader({ title, onBack }: { title: string; onBack: () => void }) {
 }
 
 // ── Balance bar ───────────────────────────────────────────────────────────────
-function BalanceBar({ current, target, label }: { current: number; target: number; label?: string }) {
+function BalanceBar({ current, target }: { current: number; target: number }) {
+  const t = useT()
+  const fmt = useFormatMoney()
   const ok = target > 0 && Math.abs(current - target) < 0.02
   return (
     <div className={`rounded-xl p-3 mb-3 text-center text-sm font-mono font-semibold ${ok ? 'bg-green/10 text-green' : 'bg-amber/10 text-amber'}`}>
-      {ok ? `✓ Équilibré — ${current.toFixed(2)}` : `${current.toFixed(2)} / ${target.toFixed(2)}${label ? ` ${label}` : ''}`}
+      {ok ? t('expense_flow.balanced', { amount: fmt(current) }) : `${fmt(current)} / ${fmt(target)}`}
     </div>
   )
 }
@@ -60,8 +60,9 @@ function AddExpenseInner() {
   const editMode = params.get('edit') === 'true' && !!expenseId
   const qc = useQueryClient()
   const user = useAuthStore(s => s.user)
-  const fileRef = useRef<HTMLInputElement>(null)
-  const galleryRef = useRef<HTMLInputElement>(null)
+  const t = useT()
+  const fmt = useFormatMoney()
+  const cur = useCurrency()
 
   const [step, setStep] = useState<Step>(editMode ? 'ocr' : 'select')
   const [initialized, setInitialized] = useState(false)
@@ -82,12 +83,9 @@ function AddExpenseInner() {
   const [ocrSplitMode, setOcrSplitMode] = useState<'items' | 'equal' | 'custom'>('items')
   const [ocrImageUrl, setOcrImageUrl] = useState<string>('')
   const [showReceipt, setShowReceipt] = useState(false)
-  const [scanning, setScanning] = useState(false)
-  const [scanError, setScanError] = useState('')
 
   // Payeurs
   const [payers, setPayers] = useState<PayerEntry[]>([{ memberId: '', amount: '' }])
-  const [error, setError] = useState('')
 
   const { data: group, isLoading } = useQuery({
     queryKey: ['group', groupId],
@@ -149,6 +147,8 @@ function AddExpenseInner() {
     setInitialized(true)
   }, [existingExpense, members, editMode, initialized])
 
+  const updated = () => Alert.alert(t('expense_flow.updated'), '', [{ text: 'OK', onPress: () => router.back() }])
+
   // Mutations
   const createMutation = useMutation({
     mutationFn: expensesApi.create,
@@ -158,7 +158,7 @@ function AddExpenseInner() {
       qc.invalidateQueries({ queryKey: ['groups'] })
       router.replace(`/group/${groupId}`)
     },
-    onError: (e: any) => setError(e?.response?.data?.error || "Impossible d'ajouter la dépense"),
+    onError: (e: any) => Alert.alert(t('common.error'), e?.response?.data?.error || t('expense_flow.add_error')),
   })
   // Dépense sans articles : PUT /:id (montant, participants, payeurs).
   // La route /items avec items: [] viderait la répartition.
@@ -167,29 +167,30 @@ function AddExpenseInner() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['group', groupId] })
       qc.invalidateQueries({ queryKey: ['expense', expenseId] })
-      router.back()
+      updated()
     },
-    onError: (e: any) => setError(e?.response?.data?.error || 'Impossible de mettre à jour'),
+    onError: (e: any) => Alert.alert(t('common.error'), e?.response?.data?.error || t('expense_flow.update_error')),
   })
   const updateMutation = useMutation({
     // totalAmount : le total suit les prix corrigés, sinon les parts sont
     // recalculées sur l'ancien montant et la dépense passe "à compléter"
     mutationFn: ({ items, payments, desc, total, split }: any) =>
       expensesApi.updateItems(expenseId, { items, payments, description: desc, totalAmount: total, ...split }),
-    onSuccess: () => { qc.invalidateQueries({ queryKey: ['group', groupId] }); qc.invalidateQueries({ queryKey: ['expense', expenseId] }); router.back() },
-    onError: (e: any) => setError(e?.response?.data?.error || 'Impossible de mettre à jour'),
+    onSuccess: () => { qc.invalidateQueries({ queryKey: ['group', groupId] }); qc.invalidateQueries({ queryKey: ['expense', expenseId] }); updated() },
+    onError: (e: any) => Alert.alert(t('common.error'), e?.response?.data?.error || t('expense_flow.update_error')),
   })
 
   // Calculs
   const itemsTotal = useMemo(() => ocrItems.reduce((s, i) => s + i.price, 0), [ocrItems])
 
-  const totalAmount = useMemo(() => {
-    if (ocrItems.length > 0) {
-      const override = parseFloat(receiptTotal.replace(',', '.'))
-      return receiptTotal.trim() !== '' && !isNaN(override) && override > 0 ? override : itemsTotal
-    }
-    return parseFloat(amount.replace(',', '.')) || 0
-  }, [ocrItems, itemsTotal, receiptTotal, amount])
+  // Le total saisi depuis le ticket prime sur la somme des articles.
+  function totalOf(items: OcrItemLocal[]) {
+    if (items.length === 0) return parseFloat(amount.replace(',', '.')) || 0
+    const override = parseFloat(receiptTotal.replace(',', '.'))
+    return override > 0 ? override : items.reduce((s, i) => s + i.price, 0)
+  }
+
+  const totalAmount = useMemo(() => totalOf(ocrItems), [ocrItems, receiptTotal, amount])
 
   // Écart entre le total du ticket et la somme des articles = taxes, service,
   // arrondi de caisse. Il est réparti au prorata de ce que chacun a pris.
@@ -309,63 +310,39 @@ function AddExpenseInner() {
     setOcrItems(prev => prev.map(item => item.assignedTo.length === 0 ? { ...item, assignedTo: [myMember.id] } : item))
   }
 
-  function goToWhoPaid() {
-    setError('')
-    if (ocrItems.length > 0) {
-      const assigned = ocrItems.some(i => i.assignedTo.length > 0)
-      if (!assigned && !editMode) { setError('Assigne au moins un article à un membre.'); return }
+  // Le scan passe ses articles en argument : juste après setOcrItems, l'état lu
+  // ici est encore l'ancien.
+  function splitWrong() {
+    Alert.alert(t('expense_flow.split_wrong'), t('expense_flow.split_wrong_msg', { sum: customTotal.toFixed(2), total: fmt(totalAmount) }))
+  }
+
+  /** Payeurs choisis et total équilibré, sinon on explique pourquoi. */
+  function payersOk() {
+    if (resolvedPayments.length === 0) { Alert.alert(t('expense_flow.who_paid_q'), t('expense_flow.who_paid_msg')); return false }
+    if (!isPayerBalanced) {
+      Alert.alert(t('expense_flow.amount_wrong'), t('expense_flow.amount_wrong_msg', { sum: payerTotal.toFixed(2), total: fmt(totalAmount) }))
+      return false
+    }
+    return true
+  }
+
+  function goToWhoPaid(items: OcrItemLocal[] = ocrItems) {
+    const total = totalOf(items)
+    if (items.length > 0) {
+      const assigned = items.some(i => i.assignedTo.length > 0)
+      if (!assigned && !editMode) { Alert.alert(t('expense_flow.unassigned_title'), t('expense_flow.unassigned_msg')); return }
     } else {
-      if (!description.trim()) { setError('Description manquante.'); return }
-      if (totalAmount <= 0) { setError('Montant invalide.'); return }
-      if (!isCustomBalanced) { setError(`Total des parts (${customTotal.toFixed(2)}) ≠ montant (${totalAmount.toFixed(2)}).`); return }
+      // La description est vérifiée au résumé, comme sur mobile.
+      if (total <= 0) { Alert.alert(t('expense_flow.invalid_amount')); return }
+      if (!isCustomBalanced) { splitWrong(); return }
     }
     setPayers(prev => {
-      if (prev.length === 1 && (!prev[0].amount || prev[0].amount === '0') && totalAmount > 0) {
-        return [{ ...prev[0], amount: totalAmount.toFixed(2) }]
+      if (prev.length === 1 && (!prev[0].amount || prev[0].amount === '0') && total > 0) {
+        return [{ ...prev[0], amount: total.toFixed(2) }]
       }
       return prev
     })
     setStep('who_paid')
-  }
-
-  async function handleScan(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setScanning(true); setScanError('')
-    try {
-      const result = await ocrApi.scan(file)
-      // Sans ça, la photo du ticket n'est jamais rattachée à la dépense
-      if (result.imageUrl) setOcrImageUrl(result.imageUrl)
-      // Port complet : on génère des OcrItemLocal à partir des items retournés
-      if (result.items?.length > 0) {
-        const localItems: OcrItemLocal[] = result.items.map((it: any, i: number) => ({
-          id: `ocr_${i}`, name: it.name, price: it.price,
-          ocrRaw: it.ocrRaw, ocrPriceRaw: it.ocrPriceRaw, confidence: it.confidence,
-          corrected: false, assignedTo: [],
-          editName: it.name, editPrice: it.price.toFixed(2), editing: false,
-        }))
-        setOcrItems(localItems)
-        if (result.vendor && !description) setDescription(result.vendor)
-        // Total TTC lu sur le ticket : il inclut les taxes que les lignes
-        // d'articles n'ont pas forcément.
-        const itemsSum = localItems.reduce((sum, it) => sum + it.price, 0)
-        if (typeof result.detectedTotal === 'number' && result.detectedTotal > itemsSum + 0.01) {
-          setReceiptTotal(result.detectedTotal.toFixed(2))
-        }
-      } else {
-        // Fallback : pas d'items détectés, on remplit juste le montant
-        const sum = (result.items || []).reduce((s: number, it: any) => s + it.price, 0)
-        if (result.vendor && !description) setDescription(result.vendor)
-        if (sum > 0) setAmount(sum.toFixed(2))
-        setScanError('Aucun article détecté — montant total extrait uniquement.')
-      }
-    } catch {
-      setScanError('Scan impossible, renseigne le montant manuellement.')
-    } finally {
-      setScanning(false)
-      if (fileRef.current) fileRef.current.value = ''
-      if (galleryRef.current) galleryRef.current.value = ''
-    }
   }
 
   // Supprimer un article (doublon OCR, ligne parasite…). Le total d'une
@@ -373,23 +350,39 @@ function AddExpenseInner() {
   // on réaligne le payeur unique pour ne pas bloquer sur "payeurs ≠ total".
   function removeOcrItem(idx: number) {
     const item = ocrItems[idx]
-    if (!confirm(`Retirer « ${item.name} » (${item.price.toFixed(2)}) de la dépense ?`)) return
-    const next = ocrItems.filter((_, i) => i !== idx)
-    setOcrItems(next)
-    // Un total saisi fait foi ; sinon le payeur unique suit les articles
-    if (receiptTotal.trim() === '') {
-      const newTotal = next.reduce((sum, it) => sum + it.price, 0)
-      setPayers(prev => prev.length === 1 ? [{ ...prev[0], amount: newTotal.toFixed(2) }] : prev)
-    }
+    Alert.alert(t('expense_flow.remove_item_q'), `« ${item.name} » — ${item.price.toFixed(2)}`, [
+      { text: t('common.cancel'), style: 'cancel' },
+      {
+        text: t('expense_flow.remove'), style: 'destructive', onPress: () => {
+          const next = ocrItems.filter((_, i) => i !== idx)
+          setOcrItems(next)
+          // Un total saisi fait foi ; sinon le payeur unique suit les articles
+          if (receiptTotal.trim() === '') {
+            const newTotal = next.reduce((sum, it) => sum + it.price, 0)
+            setPayers(prev => prev.length === 1 ? [{ ...prev[0], amount: newTotal.toFixed(2) }] : prev)
+          }
+        },
+      },
+    ])
   }
 
   // Ajouter une ligne oubliée par l'OCR (ou absente du ticket)
   function addOcrItem() {
     setOcrItems(prev => [...prev, {
-      id: `manual_${Date.now()}`, name: 'Nouvel article', price: 0,
+      id: `manual_${Date.now()}`, name: t('expense_flow.new_item'), price: 0,
       ocrRaw: '', confidence: 1, corrected: true, assignedTo: [],
       editName: '', editPrice: '', editing: true,
     } as OcrItemLocal])
+  }
+
+  function saveEditOcrItem(idx: number) {
+    setOcrItems(prev => prev.map((it, i) => {
+      if (i !== idx) return it
+      const newPrice = parseFloat((it.editPrice || '').replace(',', '.'))
+      const price = isNaN(newPrice) || newPrice < 0 ? it.price : newPrice
+      const name = (it.editName || '').trim() || it.name
+      return { ...it, name, price, editing: false, corrected: it.corrected || name !== it.name || price !== it.price }
+    }))
   }
 
   // Bascule vers la saisie manuelle : on part de la repartition affichee,
@@ -410,12 +403,13 @@ function AddExpenseInner() {
   }
 
   function handleSubmit() {
-    setError('')
-    if (resolvedPayments.length === 0) { setError('Sélectionne au moins un payeur.'); return }
-    if (!isPayerBalanced) { setError(`Total payeurs (${payerTotal.toFixed(2)}) ≠ total (${totalAmount.toFixed(2)}).`); return }
+    if (!payersOk()) return
+    if (ocrItems.length === 0 && !description.trim()) {
+      Alert.alert(t('expense_flow.desc_missing'), t('expense_flow.desc_missing_msg')); return
+    }
 
     if (editMode && ocrItems.length === 0) {
-      if (!isCustomBalanced) { setError(`Total des parts (${customTotal.toFixed(2)}) ≠ montant (${totalAmount.toFixed(2)}).`); return }
+      if (!isCustomBalanced) { splitWrong(); return }
       editExpenseMutation.mutate({
         description: description.trim() || undefined,
         totalAmount,
@@ -435,7 +429,7 @@ function AddExpenseInner() {
           ocrConfidence: item.confidence, corrected: item.corrected, assignedToMemberIds: item.assignedTo,
         })),
         payments: resolvedPayments,
-        desc: description.trim() || (existingExpense as any)?.description || 'Ticket scanné',
+        desc: description.trim() || (existingExpense as any)?.description || t('expense_flow.scanned_receipt'),
         total: totalAmount,
         split: ocrSplitMode === 'equal'
           ? { splitType: 'EQUAL', splitMemberIds: activeMemberIds }
@@ -457,11 +451,9 @@ function AddExpenseInner() {
         : ocrSplitMode === 'custom'
           ? { splitType: 'CUSTOM' as const, customSplits: manualSplits }
           : { splitType: 'ITEMIZED' as const }
-      if (ocrSplitMode === 'custom' && !isCustomBalanced) {
-        setError(`Total des parts (${customTotal.toFixed(2)}) ≠ montant (${totalAmount.toFixed(2)}).`); return
-      }
+      if (ocrSplitMode === 'custom' && !isCustomBalanced) { splitWrong(); return }
       createMutation.mutate({
-        groupId, description: description.trim() || 'Ticket scanné',
+        groupId, description: description.trim() || t('expense_flow.scanned_receipt'),
         totalAmount, payments: resolvedPayments, ...splitPayload,
         receiptImageUrl: ocrImageUrl || undefined,
         items: itemsPayload,
@@ -481,42 +473,21 @@ function AddExpenseInner() {
   if (step === 'select') {
     return (
       <div className="min-h-screen bg-bg">
-        <StepHeader title="Nouvelle dépense" onBack={() => router.back()} />
+        <StepHeader title={t('expenses.add')} onBack={() => router.back()} />
         <div className="px-5 py-4">
-          <p className="text-sm text-text3 mb-5">{group.emoji} {group.name}</p>
-          <Notice text="Le scan OCR détecte les articles automatiquement. Chacun coche ce qu'il a pris." />
+          <Notice text={t('expense_flow.scan_notice')} />
           <div className="grid grid-cols-2 gap-3 mt-5">
-            {/* capture="environment" ouvre l'appareil photo */}
-            <label className="relative block">
-              <div className={`glass-card rounded-2xl p-6 text-center cursor-pointer border-accent/30 bg-accent/10 hover:bg-accent/20 transition-colors ${scanning ? 'opacity-50' : ''}`}>
-                <div className="text-3xl mb-2">{scanning ? '⏳' : '📷'}</div>
-                <p className="text-sm font-bold text-white">{scanning ? 'Analyse…' : 'Scanner'}</p>
-                <p className="text-xs text-accent2 mt-1">Prendre une photo</p>
-              </div>
-              <input ref={fileRef} type="file" accept="image/*" capture="environment" className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleScan} disabled={scanning} />
-            </label>
-            {/* même champ SANS capture : ouvre la galerie / les fichiers */}
-            <label className="relative block">
-              <div className={`glass-card rounded-2xl p-6 text-center cursor-pointer hover:border-border2 transition-colors ${scanning ? 'opacity-50' : ''}`}>
-                <div className="text-3xl mb-2">{scanning ? '⏳' : '🖼️'}</div>
-                <p className="text-sm font-bold text-text">Importer</p>
-                <p className="text-xs text-text3 mt-1">Photo déjà prise</p>
-              </div>
-              <input ref={galleryRef} type="file" accept="image/*" className="absolute inset-0 opacity-0 cursor-pointer" onChange={handleScan} disabled={scanning} />
-            </label>
-            <button onClick={() => setStep('manual')} className="col-span-2 glass-card rounded-2xl p-5 text-center hover:border-border2 transition-colors">
-              <div className="text-2xl mb-1">✏️</div>
-              <p className="text-sm font-bold text-text">Saisie manuelle</p>
-              <p className="text-xs text-text3 mt-1">Montant global, sans ticket</p>
+            <button onClick={() => setStep('ocr')} className="bg-primary text-onPrimary rounded-2xl p-6 text-left hover:bg-white transition-colors">
+              <Camera size={26} strokeWidth={1.75} />
+              <p className="text-[15px] font-semibold mt-4">{t('expense_flow.scan_btn')}</p>
+              <p className="text-xs opacity-60 mt-1">{t('expense_flow.free_ocr')}</p>
+            </button>
+            <button onClick={() => setStep('manual')} className="bg-surface rounded-2xl p-6 text-left hover:bg-surface2 transition-colors">
+              <PenLine size={26} strokeWidth={1.75} className="text-text2" />
+              <p className="text-[15px] font-semibold text-text mt-4">{t('expense_flow.manual_btn')}</p>
+              <p className="text-xs text-text3 mt-1">{t('expense_flow.global_amount')}</p>
             </button>
           </div>
-          {scanError && <Notice variant="amber" text={scanError} />}
-          {ocrItems.length > 0 && (
-            <div className="mt-4">
-              <Notice variant="green" text={`${ocrItems.length} articles détectés — assignez-les aux membres.`} />
-              <Button label="Voir les articles →" onClick={() => setStep('ocr')} />
-            </div>
-          )}
         </div>
       </div>
     )
@@ -526,17 +497,25 @@ function AddExpenseInner() {
   // STEP: ocr — assignation item par item
   // ══════════════════════════════════════════════════════════════════════
   if (step === 'ocr') {
-    // Si pas d'items encore (scan venant d'être fait), rediriger vers select
-    if (!editMode && ocrItems.length === 0) { setStep('select'); return null }
+    if (editMode && !initialized) return <FullScreenSpinner />
+    if (!editMode) {
+      return (
+        <div className="min-h-screen bg-bg">
+          <StepHeader title={t('expenses.scan')} onBack={() => setStep('select')} />
+          <OcrScan members={members} initialItems={ocrItems} initialImageUrl={ocrImageUrl || undefined}
+            onComplete={(items, imageUrl) => { setOcrItems(items); setOcrImageUrl(imageUrl || ''); goToWhoPaid(items) }} />
+        </div>
+      )
+    }
 
     return (
       <div className="min-h-screen bg-bg pb-28">
-        <StepHeader title={editMode ? 'Compléter la dépense' : 'Articles scannés'} onBack={() => editMode ? router.back() : setStep('select')} />
+        <StepHeader title={t('expense_flow.complete_title')} onBack={() => router.back()} />
         <div className="px-5 py-4">
           {ocrImageUrl && (
             <div className="mb-4">
               <button onClick={() => setShowReceipt(v => !v)} className="w-full glass-card rounded-xl py-2.5 text-sm text-accent2 font-medium text-center">
-                {showReceipt ? 'Masquer le ticket' : 'Voir le ticket scanné'}
+                {showReceipt ? t('expense_flow.hide_receipt') : t('expense_flow.show_receipt')}
               </button>
               {showReceipt && <img src={ocrImageUrl} alt="Ticket" className="w-full rounded-xl mt-2 object-contain max-h-80" />}
             </div>
@@ -544,25 +523,18 @@ function AddExpenseInner() {
 
           {unassignedItems.length > 0 && (
             <>
-              <Notice variant="amber" text={`${unassignedItems.length} article${unassignedItems.length > 1 ? 's' : ''} sans assignation.`} />
+              <Notice variant="amber" text={t('expense_flow.unassigned_notice', { n: unassignedItems.length })} />
               {myMember && (
                 <button onClick={assignRemainingToMe} className="w-full mb-3 py-2.5 px-4 rounded-xl bg-white/[0.06] text-accent2 text-sm hover:bg-white/[0.10] transition-colors font-semibold">
-                  Assigner les {unassignedItems.length} articles non assignés à moi
+                  {t('expense_flow.assign_rest_me', { n: unassignedItems.length })}
                 </button>
               )}
             </>
           )}
 
-          <Input
-            label="Titre de la dépense"
-            placeholder="Ticket scanné"
-            value={description}
-            onChange={setDescription}
-          />
-
           {/* Total réellement payé (TTC). Les lignes d'un ticket sont souvent
               HT : l'écart couvre les taxes, le service, l'arrondi de caisse. */}
-          <p className="text-[13px] font-medium text-text3 mb-2">Total payé sur le ticket</p>
+          <p className="text-[13px] font-medium text-text3 mb-2">{t('expense_flow.receipt_total')}</p>
           <div className="relative mb-2">
             <input
               type="text" inputMode="decimal"
@@ -571,42 +543,42 @@ function AddExpenseInner() {
               onChange={e => setReceiptTotal(e.target.value)}
               className="w-full bg-surface2 border border-border rounded-xl px-4 py-3 text-text text-lg font-mono outline-none focus:border-accent pr-14"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-text3 text-sm font-mono">CHF</span>
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-text3 text-sm font-mono">{cur}</span>
           </div>
 
           <div className="bg-surface rounded-2xl p-3.5 mb-4 space-y-1">
             <div className="flex justify-between text-xs">
-              <span className="text-text3">Somme des articles</span>
-              <span className="font-mono text-text2">{itemsTotal.toFixed(2)}</span>
+              <span className="text-text3">{t('expense_flow.items_sum')}</span>
+              <span className="font-mono text-text2">{fmt(itemsTotal)}</span>
             </div>
             <div className="flex justify-between text-xs">
-              <span className={taxAmount > 0 ? 'text-amber' : 'text-text3'}>Taxes / service</span>
+              <span className={taxAmount > 0 ? 'text-amber' : 'text-text3'}>{t('expense_flow.taxes')}</span>
               <span className={`font-mono ${taxAmount > 0 ? 'text-amber' : 'text-text3'}`}>
                 {taxAmount > 0 ? `+${taxAmount.toFixed(2)}` : '0.00'}
               </span>
             </div>
             <div className="flex justify-between text-sm pt-1 border-t border-white/5">
-              <span className="font-semibold text-text">Total réparti</span>
-              <span className="font-mono font-semibold text-accent2">{totalAmount.toFixed(2)}</span>
+              <span className="font-semibold text-text">{t('expense_flow.total_split')}</span>
+              <span className="font-mono font-semibold text-accent2">{fmt(totalAmount)}</span>
             </div>
             {taxAmount > 0 && (
               <p className="text-[11px] text-text3 pt-1 leading-relaxed">
-                Les {taxAmount.toFixed(2)} de taxes et service sont répartis au prorata de ce que chacun a pris.
+                {t('expense_flow.taxes_hint', { amount: fmt(taxAmount) })}
               </p>
             )}
             {totalAmount < itemsTotal - 0.01 && (
               <p className="text-[11px] text-amber pt-1 leading-relaxed">
-                ⚠ Le total saisi est inférieur à la somme des articles — vérifie le montant.
+                {t('expense_flow.total_low')}
               </p>
             )}
           </div>
 
-          <SectionLabel label="RÉPARTITION" />
+          <SectionLabel label={t('expense_flow.split_label')} />
           <div className="flex gap-2 mb-3">
             {([
-              ['items', '🧾 Par articles'],
-              ['equal', 'Équitable'],
-              ['custom', 'Personnalisé'],
+              ['items', t('expense_flow.mode_items')],
+              ['equal', t('expense_flow.mode_equal')],
+              ['custom', t('expense_flow.mode_custom_short')],
             ] as const).map(([mode, label]) => (
               <button key={mode} onClick={() => {
                   // ocrShares tient encore la repartition du mode courant
@@ -623,7 +595,7 @@ function AddExpenseInner() {
 
           {ocrSplitMode === 'equal' && (
             <>
-              <p className="text-xs text-text3 mb-2">Aucune sélection = tout le monde</p>
+              <p className="text-xs text-text3 mb-2">{t('expense_flow.none_is_all')}</p>
               <div className="flex flex-wrap mb-3">
                 {members.map((m: any) => (
                   <Chip key={m.id} label={m.displayName}
@@ -637,7 +609,7 @@ function AddExpenseInner() {
 
           {ocrSplitMode === 'custom' && (
             <div className="glass-card rounded-xl p-4 mb-3 space-y-2">
-              <p className="text-xs text-text3 font-semibold mb-1">Entre le montant pour chacun</p>
+              <p className="text-xs text-text3 font-semibold mb-1">{t('expense_flow.enter_each')}</p>
               {activeMemberIds.map(id => {
                 const m = memberById(id); if (!m) return null
                 return (
@@ -660,26 +632,26 @@ function AddExpenseInner() {
           {/* Ce que chacun paiera réellement — taxes comprises */}
           {ocrShares.length > 0 && (
             <div className="glass-card rounded-xl p-4 mb-4 space-y-2">
-              <p className="text-xs text-text3 font-semibold mb-1">Chaque personne paie</p>
+              <p className="text-xs text-text3 font-semibold mb-1">{t('expense_flow.each_pays')}</p>
               {ocrShares.map(({ memberId, amount: amt }) => {
                 const m = memberById(memberId); if (!m) return null
                 return (
                   <div key={memberId} className="flex items-center gap-3">
                     <Avatar initials={m.avatarInitials} color={m.avatarColor} size={28} />
                     <span className="flex-1 text-sm text-text">{m.displayName}</span>
-                    <span className="font-mono text-sm text-accent2">{amt.toFixed(2)}</span>
+                    <span className="font-mono text-sm text-accent2">{fmt(amt)}</span>
                   </div>
                 )
               })}
               {ocrSplitMode === 'items' && unassignedItems.length > 0 && (
                 <p className="text-[11px] text-amber pt-1">
-                  {unassignedItems.length} article(s) non assigné(s) : leur montant n&apos;est encore attribué à personne.
+                  {t('expense_flow.unassigned_amounts', { n: unassignedItems.length })}
                 </p>
               )}
             </div>
           )}
 
-          <SectionLabel label="ARTICLES" />
+          <SectionLabel label={t('expense_flow.items_label')} />
           <div className="space-y-3">
             {ocrItems.map((item, idx) => (
               <div key={item.id} className="glass-card rounded-xl p-4">
@@ -700,9 +672,6 @@ function AddExpenseInner() {
                   ) : (
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-text">{item.name}</p>
-                      {item.confidence !== undefined && item.confidence < 0.7 && (
-                        <p className="text-xs text-amber mt-0.5">⚠ Confiance faible — vérifie le nom et le prix</p>
-                      )}
                     </div>
                   )}
                   <div className="flex items-center gap-2 shrink-0">
@@ -724,44 +693,27 @@ function AddExpenseInner() {
                         )}
                       </div>
                     )}
-                    {!item.editing && <span className="font-mono text-sm font-semibold text-accent2">{item.price.toFixed(2)}</span>}
+                    {!item.editing && <span className="font-mono text-sm font-semibold text-accent2">{fmt(item.price)}</span>}
                     <button
-                      onClick={() => {
-                        if (item.editing) {
-                          // Sauvegarder les corrections
-                          const newPrice = parseFloat(item.editPrice.replace(',', '.')) || item.price
-                          const corrected = item.editName !== item.name || newPrice !== item.price
-                          setOcrItems(prev => prev.map((it, i) => i === idx ? {
-                            ...it, name: it.editName, price: newPrice, editing: false, corrected: corrected || it.corrected,
-                          } : it))
-                          if (corrected && item.ocrRaw) {
-                            ocrApi.saveCorrection({
-                              receiptId: `web_${Date.now()}`, itemIndex: idx,
-                              ocrRaw: item.ocrRaw, ocrPriceRaw: item.ocrPriceRaw || '',
-                              correctedName: item.editName, correctedPrice: newPrice,
-                              confidence: item.confidence || 0.5,
-                            }).catch(() => {})
-                          }
-                        } else {
-                          setOcrItems(prev => prev.map((it, i) => i === idx ? { ...it, editing: true, editName: it.name, editPrice: it.price.toFixed(2) } : it))
-                        }
-                      }}
+                      onClick={() => item.editing ? saveEditOcrItem(idx)
+                        : setOcrItems(prev => prev.map((it, i) => i === idx ? { ...it, editing: true, editName: it.name, editPrice: it.price.toFixed(2) } : it))}
+                      aria-label={item.editing ? 'OK' : t('common.edit')}
                       className="text-xs bg-surface2 border border-border px-2 py-1 rounded-lg text-text2"
                     >
-                      {item.editing ? '✓ OK' : '✏️'}
+                      {item.editing ? 'OK' : <Pencil size={14} />}
                     </button>
                     {!item.editing && (
                       <button
                         onClick={() => removeOcrItem(idx)}
-                        title="Retirer cet article"
+                        aria-label={t('expense_flow.remove')}
                         className="text-xs bg-red/10 border border-red/25 px-2 py-1 rounded-lg text-red"
                       >
-                        🗑
+                        <Trash2 size={14} />
                       </button>
                     )}
                   </div>
                 </div>
-                <p className="text-[10px] uppercase tracking-widest text-text3 font-semibold mb-2">Qui a pris cet article ?</p>
+                <p className="text-[10px] uppercase tracking-widest text-text3 font-semibold mb-2">{t('expense_flow.who_took')}</p>
                 <div className="flex flex-wrap">
                   {members.map((m: any) => (
                     <Chip
@@ -776,7 +728,7 @@ function AddExpenseInner() {
                   ))}
                 </div>
                 <p className={`text-xs mt-1.5 ${item.assignedTo.length === 0 ? 'text-amber' : 'text-green'}`}>
-                  {item.assignedTo.length === 0 ? '⚠ Non assigné' : `✓ ${item.assignedTo.map(id => memberById(id)?.displayName).filter(Boolean).join(', ')}`}
+                  {item.assignedTo.length === 0 ? t('expense_flow.not_assigned') : `✓ ${item.assignedTo.map(id => memberById(id)?.displayName).filter(Boolean).join(', ')}`}
                 </p>
               </div>
             ))}
@@ -786,13 +738,12 @@ function AddExpenseInner() {
             onClick={addOcrItem}
             className="w-full mt-3 py-3 rounded-xl border border-dashed border-border2 text-sm font-semibold text-accent2 hover:border-accent/40 transition-colors"
           >
-            + Ajouter un article
+            {t('expense_flow.add_item')}
           </button>
 
-          {error && <Notice variant="amber" text={error} />}
         </div>
         <div className="fixed bottom-0 left-0 right-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 glass border-t border-white/5">
-          <Button label="Continuer → Qui a payé ?" onClick={goToWhoPaid} />
+          <Button label={t('expense_flow.next_who_paid')} onClick={() => goToWhoPaid()} />
         </div>
       </div>
     )
@@ -804,21 +755,21 @@ function AddExpenseInner() {
   if (step === 'manual') {
     return (
       <div className="min-h-screen bg-bg pb-28">
-        <StepHeader title="Saisie manuelle" onBack={() => editMode ? router.back() : setStep('select')} />
+        <StepHeader title={t('expenses.manual')} onBack={() => editMode ? router.back() : setStep('select')} />
         <div className="px-5 py-4">
-          <Input label="Description" placeholder="Dîner restaurant, courses…" value={description} onChange={setDescription} autoFocus />
-          <p className="text-[13px] font-medium text-text3 mb-2">Montant total</p>
+          <Input label={t('expenses.description')} placeholder={t('expense_flow.desc_ph')} value={description} onChange={setDescription} autoFocus />
+          <p className="text-[13px] font-medium text-text3 mb-2">{t('expense_flow.total_label')}</p>
           <div className="relative mb-4">
             <input
               type="text" inputMode="decimal" placeholder="0.00" value={amount}
               onChange={e => setAmount(e.target.value)}
               className="w-full bg-surface2 border border-border rounded-xl px-4 py-4 text-text text-2xl font-mono outline-none focus:border-accent pr-14"
             />
-            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-text3 text-sm font-mono">CHF</span>
+            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-text3 text-sm font-mono">{cur}</span>
           </div>
 
-          <SectionLabel label="QUI PARTAGE ?" />
-          <p className="text-xs text-text3 mb-2">Aucune sélection = tout le monde</p>
+          <SectionLabel label={t('expense_flow.who_shares')} />
+          <p className="text-xs text-text3 mb-2">{t('expense_flow.none_is_all')}</p>
           <div className="flex flex-wrap mb-4">
             {members.map((m: any) => (
               <Chip key={m.id} label={m.displayName}
@@ -828,26 +779,26 @@ function AddExpenseInner() {
             ))}
           </div>
 
-          <SectionLabel label="RÉPARTITION" />
+          <SectionLabel label={t('expense_flow.split_label')} />
           <div className="flex gap-2 mb-4">
             {(['equal', 'custom'] as SplitMode[]).map(mode => (
               <button key={mode} onClick={() => switchSplitMode(mode, equalShares)}
                 className={`flex-1 py-2.5 rounded-xl text-sm font-semibold border transition-colors ${splitMode === mode ? 'border-accent bg-accent/10 text-accent2' : 'border-border bg-surface2 text-text2'}`}>
-                {mode === 'equal' ? 'Équitable' : 'Personnalisé'}
+                {mode === 'equal' ? t('expense_flow.mode_equal') : t('expense_flow.mode_custom')}
               </button>
             ))}
           </div>
 
           {splitMode === 'equal' && totalAmount > 0 && (
             <div className="glass-card rounded-xl p-4 mb-4 space-y-2">
-              <p className="text-xs text-text3 font-semibold mb-1">Chaque personne paie</p>
+              <p className="text-xs text-text3 font-semibold mb-1">{t('expense_flow.each_pays')}</p>
               {manualSplits.map(({ memberId, amount: amt }) => {
                 const m = memberById(memberId); if (!m) return null
                 return (
                   <div key={memberId} className="flex items-center gap-3">
                     <Avatar initials={m.avatarInitials} color={m.avatarColor} size={28} />
                     <span className="flex-1 text-sm text-text">{m.displayName}</span>
-                    <span className="font-mono text-sm text-amber">{amt.toFixed(2)}</span>
+                    <span className="font-mono text-sm text-amber">{fmt(amt)}</span>
                   </div>
                 )
               })}
@@ -856,7 +807,7 @@ function AddExpenseInner() {
 
           {splitMode === 'custom' && (
             <div className="glass-card rounded-xl p-4 mb-4 space-y-2">
-              <p className="text-xs text-text3 font-semibold mb-1">Entre le montant pour chacun</p>
+              <p className="text-xs text-text3 font-semibold mb-1">{t('expense_flow.enter_each')}</p>
               {activeMemberIds.map(mid => {
                 const m = memberById(mid); if (!m) return null
                 return (
@@ -878,10 +829,9 @@ function AddExpenseInner() {
             </div>
           )}
 
-          {error && <Notice variant="amber" text={error} />}
         </div>
         <div className="fixed bottom-0 left-0 right-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 glass border-t border-white/5">
-          <Button label="Continuer → Qui a payé ?" onClick={goToWhoPaid} />
+          <Button label={t('expense_flow.next_who_paid')} onClick={() => goToWhoPaid()} />
         </div>
       </div>
     )
@@ -894,21 +844,22 @@ function AddExpenseInner() {
     const sourceStep: Step = ocrItems.length > 0 ? 'ocr' : 'manual'
     return (
       <div className="min-h-screen bg-bg pb-28">
-        <StepHeader title="Qui a payé en caisse ?" onBack={() => setStep(sourceStep)} />
+        <StepHeader title={t('expenses.who_paid')} onBack={() => setStep(sourceStep)} />
         <div className="px-5 py-4">
           <div className="glass-card rounded-xl p-4 mb-4">
-            <p className="text-sm font-semibold text-text">{ocrItems.length > 0 ? 'Ticket scanné' : description}</p>
-            <p className="text-2xl font-mono font-light text-accent2 mt-1">{totalAmount.toFixed(2)} CHF</p>
-            {ocrItems.length > 0 && <p className="text-xs text-text3 mt-1">{ocrItems.length} article{ocrItems.length > 1 ? 's' : ''}</p>}
+            <p className="text-sm font-semibold text-text">{ocrItems.length > 0 ? t('expense_flow.scanned_receipt') : description}</p>
+            <p className="text-2xl font-mono font-light text-accent2 mt-1">{t('expense_flow.total_value', { amount: fmt(totalAmount) })}</p>
+            {ocrItems.length === 0 && splitMode === 'custom' && <p className="text-xs text-text3 mt-1">{t('expense_flow.custom_split')}</p>}
+            {ocrItems.length > 0 && <p className="text-xs text-text3 mt-1">{t('expense_flow.items_people', { items: ocrItems.length, people: Object.keys(ocrSplitByMember).length })}</p>}
           </div>
-          <Notice text="Indique qui a physiquement payé et combien. Plusieurs personnes peuvent avoir payé des parts différentes." />
+          <Notice text={t('expense_flow.payer_notice')} />
 
           <div className="flex items-center justify-between mb-3 mt-4">
-            <p className="text-[13px] font-medium text-text3">Payeurs</p>
+            <p className="text-[13px] font-medium text-text3">{t('expense_flow.payers')}</p>
             {payers.length < members.length && (
               <button onClick={() => setPayers(prev => [...prev, { memberId: '', amount: '' }])}
                 className="text-xs font-semibold text-text bg-surface3 ring-1 ring-white/[0.08] hover:bg-surface2 transition-colors px-3 py-1 rounded-full">
-                + Ajouter payeur
+                {t('expense_flow.add_payer')}
               </button>
             )}
           </div>
@@ -919,7 +870,7 @@ function AddExpenseInner() {
             const reste = Math.max(0, totalAmount - otherTotal)
             return (
               <div key={idx} className="glass-card rounded-xl p-4 mb-3">
-                <p className="text-[10px] uppercase tracking-widest text-text3 font-semibold mb-2">Membre</p>
+                <p className="text-[10px] uppercase tracking-widest text-text3 font-semibold mb-2">{t('expense_flow.member')}</p>
                 <div className="flex flex-wrap mb-3">
                   {availableMembers(idx).concat(selected ? [selected] : [])
                     .filter((m, i, arr) => arr.findIndex((x: any) => x.id === m.id) === i)
@@ -929,38 +880,32 @@ function AddExpenseInner() {
                         onClick={() => setPayerMember(idx, m.id)} />
                     ))}
                 </div>
-                <p className="text-[10px] uppercase tracking-widest text-text3 font-semibold mb-2">Montant payé</p>
+                <p className="text-[10px] uppercase tracking-widest text-text3 font-semibold mb-2">{t('expense_flow.amount_paid')}</p>
                 <div className="flex items-center gap-2">
                   <input type="text" inputMode="decimal" placeholder={totalAmount > 0 ? totalAmount.toFixed(2) : '0.00'}
                     value={payer.amount} onChange={e => setPayers(prev => prev.map((p, i) => i === idx ? { ...p, amount: e.target.value } : p))}
                     className="flex-1 bg-surface2 border border-border rounded-xl px-3 py-3 text-xl font-mono text-text outline-none focus:border-accent"
                   />
-                  <span className="text-text3 text-sm">CHF</span>
+                  <span className="text-text3 text-sm">{cur}</span>
                   {payers.length > 1 && (
                     <button onClick={() => setPayers(prev => prev.filter((_, i) => i !== idx))}
-                      className="text-xs text-text3 bg-surface2 border border-border px-2 py-1 rounded-lg">✕</button>
+                      className="text-xs text-text3 bg-surface2 border border-border px-2 py-1 rounded-lg">{t('expense_flow.remove')}</button>
                   )}
                 </div>
                 {payers.length > 1 && reste > 0.01 && (
                   <button onClick={() => setPayers(prev => prev.map((p, i) => i === idx ? { ...p, amount: reste.toFixed(2) } : p))}
                     className="mt-2 text-xs text-accent2 bg-accent/10 px-3 py-1.5 rounded-lg">
-                    Payer le reste ({reste.toFixed(2)} CHF)
+                    {t('expense_flow.pay_rest', { amount: fmt(reste) })}
                   </button>
                 )}
               </div>
             )
           })}
 
-          <BalanceBar current={payerTotal} target={totalAmount} label="CHF" />
-          {error && <Notice variant="amber" text={error} />}
+          <BalanceBar current={payerTotal} target={totalAmount} />
         </div>
         <div className="fixed bottom-0 left-0 right-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 glass border-t border-white/5">
-          <Button label="Voir le résumé →" onClick={() => {
-            setError('')
-            if (resolvedPayments.length === 0) { setError('Sélectionne au moins un payeur.'); return }
-            if (!isPayerBalanced) { setError(`Total payeurs (${payerTotal.toFixed(2)}) ≠ total (${totalAmount.toFixed(2)}).`); return }
-            setStep('summary')
-          }} />
+          <Button label={t('expense_flow.see_summary')} onClick={() => { if (payersOk()) setStep('summary') }} />
         </div>
       </div>
     )
@@ -974,24 +919,24 @@ function AddExpenseInner() {
 
   return (
     <div className="min-h-screen bg-bg pb-36">
-      <StepHeader title="Résumé" onBack={() => setStep('who_paid')} />
+      <StepHeader title={t('expenses.summary')} onBack={() => setStep('who_paid')} />
       <div className="px-5 py-4">
         <Input
-          label={ocrItems.length > 0 ? 'Description (optionnel)' : 'Description'}
-          placeholder="Ticket La Stanza, dîner, courses…"
+          label={ocrItems.length > 0 ? t('expense_flow.desc_optional') : t('expenses.description')}
+          placeholder={t('expense_flow.desc_ph2')}
           value={description} onChange={setDescription}
         />
 
         {/* Payé en caisse */}
         <div className="glass-card rounded-xl p-4 mb-3">
-          <p className="text-xs text-text3 font-semibold mb-2">Payé en caisse</p>
+          <p className="text-xs text-text3 font-semibold mb-2">{t('expense_flow.paid_till')}</p>
           {resolvedPayments.map(p => {
             const m = memberById(p.memberId); if (!m) return null
             return (
               <div key={p.memberId} className="flex items-center gap-3 py-2 border-b border-white/5 last:border-0">
                 <Avatar initials={m.avatarInitials} color={m.avatarColor} size={28} />
                 <span className="flex-1 text-sm text-text">{m.displayName}</span>
-                <span className="font-mono text-sm font-semibold text-accent2">{p.amount.toFixed(2)} CHF</span>
+                <span className="font-mono text-sm font-semibold text-accent2">{fmt(p.amount)}</span>
               </div>
             )
           })}
@@ -1000,23 +945,23 @@ function AddExpenseInner() {
         {/* OCR : ce que chacun a pris */}
         {ocrItems.length > 0 && (
           <div className="glass-card rounded-xl p-4 mb-3">
-            <p className="text-xs text-text3 font-semibold mb-2">Ce que chacun a pris</p>
+            <p className="text-xs text-text3 font-semibold mb-2">{t('expense_flow.what_each_had')}</p>
             {Object.entries(ocrSplitByMember).map(([mid, amt]) => {
               const m = memberById(mid); if (!m) return null
               return (
                 <div key={mid} className="flex items-center gap-3 py-2 border-b border-white/5 last:border-0">
                   <Avatar initials={m.avatarInitials} color={m.avatarColor} size={28} />
                   <span className="flex-1 text-sm text-text">{m.displayName}</span>
-                  <span className="font-mono text-sm text-amber">{(amt as number).toFixed(2)} CHF</span>
+                  <span className="font-mono text-sm text-amber">{fmt(amt as number)}</span>
                 </div>
               )
             })}
             {unassignedItems.length > 0 && (
-              <p className="text-xs text-amber mt-2">⏳ {unassignedItems.length} article{unassignedItems.length > 1 ? 's' : ''} non assigné{unassignedItems.length > 1 ? 's' : ''} — dépense marquée "à compléter"</p>
+              <p className="text-xs text-amber mt-2">{t('expense_flow.unassigned_todo', { n: unassignedItems.length })}</p>
             )}
             <div className="flex justify-between border-t border-white/5 mt-2 pt-2">
-              <span className="text-xs text-text3">Total scanné</span>
-              <span className="font-mono text-sm text-text">{totalAmount.toFixed(2)} CHF</span>
+              <span className="text-xs text-text3">{t('expense_flow.total_scanned')}</span>
+              <span className="font-mono text-sm text-text">{fmt(totalAmount)}</span>
             </div>
           </div>
         )}
@@ -1024,20 +969,20 @@ function AddExpenseInner() {
         {/* Manuel : répartition */}
         {ocrItems.length === 0 && (
           <div className="glass-card rounded-xl p-4 mb-3">
-            <p className="text-xs text-text3 font-semibold mb-2">{splitMode === 'equal' ? 'Parts égales' : 'Répartition personnalisée'}</p>
+            <p className="text-xs text-text3 font-semibold mb-2">{splitMode === 'equal' ? t('expense_flow.equal_shares') : t('expense_flow.custom_split')}</p>
             {manualSplits.map(({ memberId, amount: amt }) => {
               const m = memberById(memberId); if (!m) return null
               return (
                 <div key={memberId} className="flex items-center gap-3 py-2 border-b border-white/5 last:border-0">
                   <Avatar initials={m.avatarInitials} color={m.avatarColor} size={28} />
                   <span className="flex-1 text-sm text-text">{m.displayName}</span>
-                  <span className="font-mono text-sm text-amber">{amt.toFixed(2)} CHF</span>
+                  <span className="font-mono text-sm text-amber">{fmt(amt)}</span>
                 </div>
               )
             })}
             <div className="flex justify-between border-t border-white/5 mt-2 pt-2">
-              <span className="text-xs text-text3">Total</span>
-              <span className="font-mono text-sm text-text">{totalAmount.toFixed(2)} CHF</span>
+              <span className="text-xs text-text3">{t('expenses.total')}</span>
+              <span className="font-mono text-sm text-text">{fmt(totalAmount)}</span>
             </div>
           </div>
         )}
@@ -1045,18 +990,17 @@ function AddExpenseInner() {
         {ocrImageUrl && (
           <div className="mb-3">
             <button onClick={() => setShowReceipt(v => !v)} className="w-full glass-card rounded-xl py-2.5 text-sm text-accent2 font-medium text-center">
-              {showReceipt ? 'Masquer le ticket' : 'Voir le ticket scanné'}
+              {showReceipt ? t('expense_flow.hide_receipt') : t('expense_flow.show_receipt')}
             </button>
             {showReceipt && <img src={ocrImageUrl} alt="Ticket" className="w-full rounded-xl mt-2 object-contain max-h-80" />}
           </div>
         )}
 
-        {correctionCount > 0 && <Notice variant="amber" text={`${correctionCount} correction(s) OCR enregistrée(s). Merci !`} />}
-        {error && <Notice variant="amber" text={error} />}
+        {correctionCount > 0 && <Notice variant="amber" text={t('expense_flow.corrections_saved', { n: correctionCount })} />}
       </div>
       <div className="fixed bottom-0 left-0 right-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3 glass border-t border-white/5 space-y-2">
-        <Button label={editMode ? '✓ Mettre à jour la dépense' : 'Confirmer la dépense →'} onClick={handleSubmit} loading={isPending} />
-        <Button label="← Modifier les payeurs" onClick={() => setStep('who_paid')} variant="ghost" />
+        <Button label={editMode ? t('expense_flow.update_btn') : t('expense_flow.confirm_btn')} onClick={handleSubmit} loading={isPending} />
+        <Button label={t('expense_flow.edit_payers')} onClick={() => setStep('who_paid')} variant="ghost" />
       </div>
     </div>
   )

@@ -6,19 +6,21 @@ import Link from 'next/link'
 import { useAuthStore } from '@/store/authStore'
 import { Home, Users, BarChart2, Settings } from 'lucide-react'
 import { FullScreenSpinner } from '@/components/ui'
+import { useT } from '@/store/langStore'
 
 // Lucide est la famille dont Feather, utilise cote mobile, est l'ancetre :
 // meme dessin, meme trait, d'une plateforme a l'autre.
 const TABS = [
-  { href: '/home', Icon: Home, label: 'Accueil' },
-  { href: '/groups', Icon: Users, label: 'Groupes' },
-  { href: '/stats', Icon: BarChart2, label: 'Stats' },
-  { href: '/settings', Icon: Settings, label: 'Réglages' },
+  { href: '/home', Icon: Home, key: 'tabs.home' },
+  { href: '/groups', Icon: Users, key: 'tabs.groups' },
+  { href: '/stats', Icon: BarChart2, key: 'tabs.stats' },
+  { href: '/settings', Icon: Settings, key: 'tabs.settings' },
 ]
 
 export default function TabsLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
+  const t = useT()
   const isAuthenticated = useAuthStore(s => s.isAuthenticated)
   const isLoading = useAuthStore(s => s.isLoading)
 
@@ -41,7 +43,7 @@ export default function TabsLayout({ children }: { children: React.ReactNode }) 
               <div className="w-10 h-[30px] flex items-center justify-center">
                 <tab.Icon size={21} strokeWidth={1.75} className={active ? 'text-text' : 'text-text3'} />
               </div>
-              <span className={`text-[11px] font-medium ${active ? 'text-text' : 'text-text3'}`}>{tab.label}</span>
+              <span className={`text-[11px] font-medium ${active ? 'text-text' : 'text-text3'}`}>{t(tab.key)}</span>
             </Link>
           )
         })}

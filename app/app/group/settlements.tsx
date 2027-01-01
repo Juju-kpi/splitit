@@ -428,7 +428,7 @@ export default function SettlementsScreen() {
               const rows = group.netBreakdown;
               if (!rows) return (
                 <Text style={styles.historyEmpty}>
-                  Le détail du calcul arrive avec la prochaine mise à jour du serveur.
+                  {t('balances.none_calculated')}
                 </Text>
               );
               const total = Math.round(

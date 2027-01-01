@@ -6,18 +6,8 @@ import { groupsApi } from '@/lib/api'
 import { AvatarRow, Pill, EmptyState, Button } from '@/components/ui'
 import { Group } from '@/types'
 import { useT, useLangStore } from '@/store/langStore'
-
-function timeAgo(dateStr: string, t: (k: string, v?: any) => string, locale: string) {
-  const diff = Date.now() - new Date(dateStr).getTime()
-  const mins = Math.floor(diff / 60000)
-  if (mins < 1) return t('groups.time_now')
-  if (mins < 60) return t('groups.time_min', { n: mins })
-  const hours = Math.floor(mins / 60)
-  if (hours < 24) return t('groups.time_hour', { n: hours })
-  const days = Math.floor(hours / 24)
-  if (days < 30) return t('groups.time_day', { n: days })
-  return new Date(dateStr).toLocaleDateString(locale)
-}
+import { formatDistanceToNow } from 'date-fns'
+import { dateLocaleFor } from '@/i18n/dateLocale'
 
 export function GroupsList({ limit }: { limit?: number }) {
   const router = useRouter()
@@ -67,7 +57,7 @@ export function GroupsList({ limit }: { limit?: number }) {
             </div>
             <AvatarRow members={item.members} />
             <div className="flex justify-between items-center mt-2.5">
-              <span className="text-[11px] text-text3">{timeAgo(item.createdAt, t, locale)}</span>
+              <span className="text-[11px] text-text3">{formatDistanceToNow(new Date(item.createdAt), { addSuffix: true, locale: dateLocaleFor(locale) })}</span>
               <span className="text-xl text-text3 font-light">›</span>
             </div>
           </div>

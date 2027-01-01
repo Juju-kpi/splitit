@@ -1,6 +1,6 @@
 // src/store/langStore.ts
 import { create } from 'zustand'
-import { translate } from '@/i18n'
+import { translate, SUPPORTED_LOCALES } from '@/i18n'
 
 interface LangState {
   locale: string
@@ -15,9 +15,16 @@ function initial<T>(key: string, fallback: T): T {
   return (localStorage.getItem(key) as unknown as T) ?? fallback
 }
 
+// Langue de l'appareil, anglais si elle n'est pas geree (comme sur mobile).
+function deviceLocale(): string {
+  if (typeof navigator === 'undefined') return 'en'
+  const code = navigator.language?.slice(0, 2).toLowerCase()
+  return (SUPPORTED_LOCALES as readonly string[]).includes(code) ? code : 'en'
+}
+
 export const useLangStore = create<LangState>(set => ({
-  locale: initial('splitit_locale', 'fr'),
-  currency: initial('splitit_currency', 'EUR'),
+  locale: initial('splitit_locale', deviceLocale()),
+  currency: initial('splitit_currency', 'CHF'),
   setLocale: l => {
     if (typeof window !== 'undefined') localStorage.setItem('splitit_locale', l)
     set({ locale: l })

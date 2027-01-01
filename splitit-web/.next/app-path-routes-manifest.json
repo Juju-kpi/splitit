@@ -1,0 +1,19 @@
+{
+  "/_not-found/page": "/_not-found",
+  "/auth/forgot-password/page": "/auth/forgot-password",
+  "/auth/login/page": "/auth/login",
+  "/auth/register/page": "/auth/register",
+  "/expense/add/page": "/expense/add",
+  "/group/[id]/page": "/group/[id]",
+  "/group/join/page": "/group/join",
+  "/group/members/page": "/group/members",
+  "/group/new/page": "/group/new",
+  "/group/settlements/page": "/group/settlements",
+  "/page": "/",
+  "/expense/[id]/page": "/expense/[id]",
+  "/privacy/page": "/privacy",
+  "/(tabs)/groups/page": "/groups",
+  "/(tabs)/home/page": "/home",
+  "/(tabs)/settings/page": "/settings",
+  "/(tabs)/stats/page": "/stats"
+}

@@ -62,8 +62,8 @@ function ForgotPasswordInner() {
         ) : (
           <form onSubmit={handleReset}>
             <div className="mb-7">
-              <h1 className="text-[26px] font-bold text-text mb-2">{t('auth.new_password')}</h1>
-              <p className="text-sm text-text3 leading-relaxed">{t('auth.choose_password')}</p>
+              <h1 className="text-[26px] font-bold text-text mb-2">{t('expense_flow.new_password_title')}</h1>
+              <p className="text-sm text-text3 leading-relaxed">{t('expense_flow.new_password_sub')}</p>
             </div>
             <Input label={t('auth.new_password')} placeholder="••••••••" value={password} onChange={v => { setPassword(v); setError('') }} type="password" autoFocus />
             <Input label={t('auth.confirm_short')} placeholder="••••••••" value={confirm} onChange={v => { setConfirm(v); setError('') }} type="password" />
