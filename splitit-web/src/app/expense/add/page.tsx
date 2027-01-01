@@ -823,9 +823,12 @@ function AddExpenseInner() {
                   </div>
                 )
               })}
-              <p className={`text-xs text-right font-mono pt-1 border-t border-white/5 ${isCustomBalanced && totalAmount > 0 ? 'text-green' : 'text-amber'}`}>
-                {customTotal.toFixed(2)} / {totalAmount.toFixed(2)}{isCustomBalanced && totalAmount > 0 ? ' ✓' : ''}
-              </p>
+              <div className="flex items-center justify-between pt-2 border-t border-white/5">
+                <span className="text-xs text-text3">{t('expense_flow.total_entered')}</span>
+                <span className={`text-[13px] font-mono ${totalAmount > 0 && !isCustomBalanced ? 'text-red' : 'text-green'}`}>
+                  {fmt(customTotal)} / {fmt(totalAmount)}{isCustomBalanced && totalAmount > 0 ? ' ✓' : ''}
+                </span>
+              </div>
             </div>
           )}
 
