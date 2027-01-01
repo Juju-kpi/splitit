@@ -267,21 +267,23 @@ export function ScreenHeader({ title, subtitle, rightContent, accentWord }: Scre
   return (
     <View style={[headerStyles.wrap, { paddingTop: Math.max(insets.top, 20) + 8 }]}>
       <View style={headerStyles.glowBlob} />
-      <View style={headerStyles.inner}>
-        <View style={headerStyles.left}>
-          <Text style={headerStyles.title} numberOfLines={1}>
-            {accentWord ? (
-              <>
-                {before}
-                <Text style={headerStyles.titleAccent}>{accentWord}</Text>
-                {after}
-              </>
-            ) : title}
-          </Text>
-          {subtitle ? <Text style={headerStyles.subtitle}>{subtitle}</Text> : null}
+      {/* Le titre a sa propre ligne : a cote des boutons, « Scan2Split »
+          etait coupe sur un ecran de telephone. */}
+      <Text style={headerStyles.title} numberOfLines={1}>
+        {accentWord ? (
+          <>
+            {before}
+            <Text style={headerStyles.titleAccent}>{accentWord}</Text>
+            {after}
+          </>
+        ) : title}
+      </Text>
+      {(subtitle || rightContent) ? (
+        <View style={headerStyles.inner}>
+          <Text style={headerStyles.subtitle} numberOfLines={rightContent ? 1 : undefined}>{subtitle}</Text>
+          {rightContent && <View style={headerStyles.right}>{rightContent}</View>}
         </View>
-        {rightContent && <View style={headerStyles.right}>{rightContent}</View>}
-      </View>
+      ) : null}
       <View style={headerStyles.separator} />
     </View>
   );
@@ -436,12 +438,11 @@ const headerStyles = StyleSheet.create({
     borderRadius: 110,
     backgroundColor: 'rgba(255,255,255,0.07)',
   },
-  inner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 },
-  left: { flex: 1, marginRight: 10 },
+  inner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginTop: 4 },
   right: { flexDirection: 'row', gap: 8, alignItems: 'center', paddingBottom: 0 },
-  title: { fontFamily: fonts.semibold, fontSize: 30, fontWeight: '800', letterSpacing: -1.2, color: colors.text },
+  title: { fontFamily: fonts.semibold, fontSize: 30, fontWeight: '800', letterSpacing: -1.2, color: colors.text, marginTop: 10 },
   titleAccent: { color: colors.accent },
-  subtitle: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, marginTop: 4, fontWeight: '500', letterSpacing: 0.2 },
+  subtitle: { fontFamily: fonts.medium, fontSize: 12, color: colors.text3, flex: 1, fontWeight: '500', letterSpacing: 0.2 },
   separator: { height: 1, marginTop: 16, backgroundColor: colors.glassBorder },
 });
 
